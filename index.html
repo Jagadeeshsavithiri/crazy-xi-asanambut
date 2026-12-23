@@ -64,20 +64,14 @@
     .card h2, .card h3 { color: var(--gold); font-size: 16px; margin-bottom: 10px; }
 
     .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .cap-card {
-      border-radius: 12px; padding: 12px; text-align: center;
-      border: 1px solid #334155;
-    }
+    .cap-card { border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #334155; }
     .cap-orange { background: linear-gradient(135deg, #431407, #1e293b); border-color: var(--orange); }
     .cap-purple { background: linear-gradient(135deg, #3b0764, #1e293b); border-color: var(--purple); }
     .cap-label { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
     .cap-name { font-size: 16px; font-weight: 900; margin: 6px 0 2px; color: #fff; }
     .cap-stat { font-size: 20px; font-weight: 900; }
 
-    .live-banner {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px;
-    }
+    .live-banner { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .live-pill {
       background: var(--red); color: #fff; font-size: 11px;
       font-weight: 800; padding: 3px 8px; border-radius: 999px;
@@ -88,11 +82,13 @@
     .overs-txt { font-size: 15px; color: var(--gold-light); margin-left: 6px; font-weight: 600; }
     .match-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
     .target-txt { font-size: 13px; color: #38bdf8; margin-top: 6px; font-weight: 600; }
+
     .active-players {
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      background: #0f172a; border-radius: 8px; padding: 8px 10px;
-      margin-top: 10px; font-size: 13px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0f172a; border-radius: 8px; padding: 9px 10px;
+      margin-top: 10px; font-size: 12.5px;
     }
+    .active-players .bowler-row { grid-column: span 2; border-top: 1px solid #1e293b; padding-top: 6px; margin-top: 2px; }
 
     .balls-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .ball {
@@ -104,6 +100,14 @@
     .ball.b6 { background: var(--green); color: #000; }
     .ball.bW { background: var(--red); }
     .ball.bEx { background: var(--purple); }
+
+    .role-tag {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 4px; margin-left: 4px;
+    }
+    .role-C { background: var(--gold); color: #000; }
+    .role-WK { background: #38bdf8; color: #000; }
+    .role-AR { background: var(--green); color: #000; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -117,7 +121,7 @@
     input, select {
       width: 100%; padding: 9px 10px; border-radius: 8px;
       border: 1px solid #475569; background: #0f172a;
-      color: var(--text); font-size: 14px;
+      color: var(--text); font-size: 13.5px;
     }
     .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 100px; }
@@ -131,18 +135,10 @@
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
 
-    .scorer-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
-    }
-    .scorer-grid button {
-      padding: 14px 6px; font-size: 16px; font-weight: 900;
-      border-radius: 10px; border: none; cursor: pointer;
-    }
+    .scorer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .scorer-grid button { padding: 14px 6px; font-size: 16px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; }
 
-    .list-item {
-      background: #0f172a; border: 1px solid #334155;
-      border-radius: 8px; padding: 10px; margin-bottom: 8px;
-    }
+    .list-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
     .status-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
@@ -198,12 +194,8 @@
         <h3>🏏 Top Batsmen (Most Runs)</h3>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>#</th><th class="team-col">Batsman</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>SR</th></tr>
-            </thead>
-            <tbody id="orangeTableBody">
-              <tr><td colspan="7" class="muted">No batting stats yet.</td></tr>
-            </tbody>
+            <thead><tr><th>#</th><th class="team-col">Batsman</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+            <tbody id="orangeTableBody"><tr><td colspan="7" class="muted">No batting stats yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -212,12 +204,18 @@
         <h3>🎯 Top Bowlers (Most Wickets)</h3>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>#</th><th class="team-col">Bowler</th><th>Wkts</th><th>Overs</th><th>Runs</th><th>Econ</th></tr>
-            </thead>
-            <tbody id="purpleTableBody">
-              <tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>
-            </tbody>
+            <thead><tr><th>#</th><th class="team-col">Bowler</th><th>Wkts</th><th>Overs</th><th>Runs</th><th>Econ</th></tr></thead>
+            <tbody id="purpleTableBody"><tr><td colspan="6" class="muted">No bowling stats yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🧤 Best Fielders / WK (Catches, Run Outs, Stumpings)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th class="team-col">Fielder / WK</th><th>Dismissals</th></tr></thead>
+            <tbody id="fielderTableBody"><tr><td colspan="3" class="muted">No fielding stats yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -230,25 +228,13 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>#</th>
-                <th class="team-col">Team</th>
-                <th>M</th>
-                <th>W</th>
-                <th>L</th>
-                <th>T</th>
-                <th>PTS</th>
-                <th>NRR</th>
-              </tr>
+              <tr><th>#</th><th class="team-col">Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>NRR</th></tr>
             </thead>
-            <tbody id="pointsTableBody">
-              <tr><td colspan="8" class="muted">No teams added yet.</td></tr>
-            </tbody>
+            <tbody id="pointsTableBody"><tr><td colspan="8" class="muted">No teams added yet.</td></tr></tbody>
           </table>
         </div>
-        <p class="muted" style="margin-top:8px;">Win = 2 PTS • Tie = 1 PT • NRR calculated automatically from match results.</p>
+        <p class="muted" style="margin-top:8px;">Win = 2 PTS • Tie = 1 PT • NRR calculated automatically.</p>
       </div>
-
       <div class="card">
         <h3>📊 Completed Results</h3>
         <div id="publicResultsList"><p class="muted">No match results entered yet.</p></div>
@@ -275,7 +261,7 @@
     <div id="tab-admin" class="tab-section">
       <div class="card" id="adminLockCard">
         <h2>🔐 Admin Login</h2>
-        <p class="muted" style="margin-bottom:10px;">Enter Admin PIN to manage Teams, Players, Fixtures, Live Score, Stats & Points Table.</p>
+        <p class="muted" style="margin-bottom:10px;">Enter Admin PIN to manage everything live.</p>
         <div class="row">
           <input type="password" id="adminPinInput" placeholder="Enter PIN" />
           <button class="btn btn-gold" onclick="unlockAdmin()">Unlock</button>
@@ -283,7 +269,7 @@
       </div>
 
       <div id="adminPanel" style="display:none;">
-        <!-- LIVE SCORER WITH BATSMAN & BOWLER -->
+        <!-- LIVE SCORER -->
         <div class="card">
           <h3>⚡ Ball-by-Ball Live Scorer</h3>
           <div class="row">
@@ -291,17 +277,18 @@
             <input type="text" id="battingTeamInput" placeholder="Batting Team Name" />
           </div>
           <div class="row">
-            <select id="strikerSelect" onchange="saveLivePlayers()">
-              <option value="">-- Striker (Batsman) --</option>
-            </select>
-            <select id="bowlerSelect" onchange="saveLivePlayers()">
-              <option value="">-- Bowler --</option>
-            </select>
+            <select id="strikerSelect" onchange="saveLivePlayers()"><option value="">-- Striker --</option></select>
+            <select id="nonStrikerSelect" onchange="saveLivePlayers()"><option value="">-- Non-Striker --</option></select>
           </div>
           <div class="row">
-            <input type="number" id="targetInput" placeholder="Target (2nd inn optional)" />
-            <input type="text" id="noteInput" placeholder="Match Note (e.g. 6 Overs)" />
-            <button class="btn btn-blue" onclick="saveMatchInfo()">Save Info</button>
+            <select id="bowlerSelect" onchange="saveLivePlayers()"><option value="">-- Bowler --</option></select>
+            <select id="fielderSelect" onchange="saveLivePlayers()"><option value="">-- Fielder / WK (for W) --</option></select>
+          </div>
+          <div class="row">
+            <button class="btn btn-gold" style="flex:1;" onclick="swapStrike()">⇄ Swap Strike</button>
+            <input type="number" id="targetInput" placeholder="Target" />
+            <input type="text" id="noteInput" placeholder="Note (e.g. 6 Ov)" />
+            <button class="btn btn-blue" onclick="saveMatchInfo()">Save</button>
           </div>
           <div style="text-align:center; padding:8px 0;">
             <span class="score-big" id="adminScorePreview">0/0</span>
@@ -320,27 +307,26 @@
             <button style="background:#f59e0b;color:#000;" onclick="undoBall()">UNDO</button>
             <button style="background:#64748b;color:#fff;grid-column:span 2;" onclick="resetInnings()">Reset Innings</button>
           </div>
-          <p class="muted" style="margin-top:8px;">Tip: First <strong>Teams</strong> tab-la players add pannunga — apram inga Striker & Bowler dropdown-la kaattum, Orange/Purple Cap auto-update aagum!</p>
         </div>
 
-        <!-- MATCH RESULT FOR AUTO POINTS & NRR -->
+        <!-- MATCH RESULT -->
         <div class="card">
           <h3>🏆 Add Match Result (Auto Points & NRR)</h3>
           <div class="row">
             <select id="resTeamA"></select>
             <input type="number" id="resRunsA" placeholder="Runs" />
-            <input type="number" step="0.1" id="resOversA" placeholder="Overs (e.g. 6.0)" />
+            <input type="number" step="0.1" id="resOversA" placeholder="Overs (6.0)" />
           </div>
           <div class="row">
             <select id="resTeamB"></select>
             <input type="number" id="resRunsB" placeholder="Runs" />
-            <input type="number" step="0.1" id="resOversB" placeholder="Overs (e.g. 5.4)" />
+            <input type="number" step="0.1" id="resOversB" placeholder="Overs (5.4)" />
           </div>
           <button class="btn btn-green" style="width:100%;" onclick="addResult()">+ Save Result & Update Points Table</button>
           <div id="adminResultsList" style="margin-top:10px;"></div>
         </div>
 
-        <!-- FIXTURES MANAGER -->
+        <!-- FIXTURES -->
         <div class="card">
           <h3>📅 Manage Fixtures</h3>
           <div class="row">
@@ -348,7 +334,7 @@
             <input type="text" id="fixTeamB" placeholder="Team B" />
           </div>
           <div class="row">
-            <input type="text" id="fixTime" placeholder="Date / Time (e.g. Dec 25, 9:00 AM)" />
+            <input type="text" id="fixTime" placeholder="Date / Time" />
             <select id="fixStatus">
               <option value="UPCOMING">UPCOMING</option>
               <option value="LIVE">LIVE</option>
@@ -359,9 +345,9 @@
           <div id="adminFixturesList"></div>
         </div>
 
-        <!-- TEAMS & PLAYERS MANAGER -->
+        <!-- TEAMS & PLAYERS WITH ROLES (C / WK / AR) -->
         <div class="card">
-          <h3>🏏 Manage Teams & Players</h3>
+          <h3>🏏 Manage Teams & Players (C / WK / Fielder)</h3>
           <div class="row">
             <input type="text" id="newTeamName" placeholder="Team Name (e.g. Crazy XI)" />
             <button class="btn btn-gold" onclick="addTeam()">+ Add Team</button>
@@ -378,9 +364,7 @@
 
   <script>
     const ADMIN_PIN = "CXIA2026";
-    const firebaseConfig = {
-      databaseURL: "https://crazy-xi-asanambut-default-rtdb.firebaseio.com/"
-    };
+    const firebaseConfig = { databaseURL: "https://crazy-xi-asanambut-default-rtdb.firebaseio.com/" };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
@@ -388,18 +372,21 @@
       teams: [],
       fixtures: [],
       results: [],
-      playerStats: {}, // { "PlayerName": { runs, balls, fours, sixes, wkts, ballsBowled, runsConceded } }
+      playerStats: {},
       live: {
         matchTitle: "No Active Match",
         battingTeam: "",
         striker: "",
+        nonStriker: "",
         bowler: "",
+        fielder: "",
+        lastWicket: "",
         runs: 0,
         wickets: 0,
         legalBalls: 0,
         target: "",
         note: "",
-        history: [] // objects { type, striker, bowler } or string
+        history: []
       }
     };
 
@@ -410,7 +397,7 @@
         state.fixtures = data.fixtures || [];
         state.results = data.results || [];
         state.playerStats = data.playerStats || {};
-        state.live = data.live || state.live;
+        state.live = Object.assign(state.live, data.live || {});
       }
       document.getElementById("syncStatus").textContent = "🟢 Live Sync Active";
       renderAll();
@@ -428,32 +415,34 @@
     }
 
     function unlockAdmin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === ADMIN_PIN) {
+      if (document.getElementById("adminPinInput").value.trim() === ADMIN_PIN) {
         document.getElementById("adminLockCard").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
         renderAll();
-      } else {
-        alert("Wrong PIN!");
-      }
+      } else alert("Wrong PIN!");
     }
 
-    function formatOvers(legalBalls) {
-      return Math.floor(legalBalls / 6) + "." + (legalBalls % 6);
-    }
-
+    function formatOvers(legalBalls) { return Math.floor(legalBalls / 6) + "." + (legalBalls % 6); }
     function oversToDecimal(ov) {
       const s = String(ov || 0).split(".");
-      const o = parseInt(s[0] || "0", 10);
-      const b = parseInt(s[1] || "0", 10);
-      return o + (Math.min(b, 5) / 6);
+      return parseInt(s[0] || "0", 10) + (Math.min(parseInt(s[1] || "0", 10), 5) / 6);
+    }
+
+    function getPlayerName(p) { return typeof p === "object" ? p.name : p; }
+    function getPlayerRole(p) { return typeof p === "object" ? (p.role || "") : ""; }
+    function roleBadge(role) {
+      if (role === "C") return `<span class="role-tag role-C">C</span>`;
+      if (role === "WK") return `<span class="role-tag role-WK">WK</span>`;
+      if (role === "AR") return `<span class="role-tag role-AR">AR</span>`;
+      return "";
     }
 
     function ensurePlayer(name) {
       if (!name) return null;
       if (!state.playerStats[name]) {
-        state.playerStats[name] = { runs: 0, balls: 0, fours: 0, sixes: 0, wkts: 0, ballsBowled: 0, runsConceded: 0 };
+        state.playerStats[name] = { runs: 0, balls: 0, fours: 0, sixes: 0, wkts: 0, ballsBowled: 0, runsConceded: 0, catches: 0 };
       }
+      if (state.playerStats[name].catches === undefined) state.playerStats[name].catches = 0;
       return state.playerStats[name];
     }
 
@@ -469,17 +458,13 @@
 
     function getAllPlayers() {
       const all = [];
-      state.teams.forEach(t => {
-        (t.players || []).forEach(p => all.push(p));
-      });
+      state.teams.forEach(t => (t.players || []).forEach(p => all.push(p)));
       return all;
     }
 
     function calculatePointsTable() {
       const stats = {};
-      state.teams.forEach(t => {
-        stats[t.name] = { name: t.name, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
-      });
+      state.teams.forEach(t => stats[t.name] = { name: t.name, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 });
       state.results.forEach(r => {
         if (!stats[r.teamA]) stats[r.teamA] = { name: r.teamA, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
         if (!stats[r.teamB]) stats[r.teamB] = { name: r.teamB, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
@@ -493,9 +478,7 @@
         else { A.t++; B.t++; A.pts += 1; B.pts += 1; }
       });
       return Object.values(stats).map(s => {
-        const rrFor = s.of > 0 ? s.rf / s.of : 0;
-        const rrAg = s.oa > 0 ? s.ra / s.oa : 0;
-        s.nrr = (s.of > 0 || s.oa > 0) ? (rrFor - rrAg) : 0;
+        s.nrr = (s.of > 0 || s.oa > 0) ? ((s.of > 0 ? s.rf / s.of : 0) - (s.oa > 0 ? s.ra / s.oa : 0)) : 0;
         return s;
       }).sort((a, b) => (b.pts !== a.pts ? b.pts - a.pts : b.nrr - a.nrr));
     }
@@ -504,8 +487,8 @@
       const l = state.live || {};
       const hist = l.history || [];
       const overs = formatOvers(l.legalBalls || 0);
-
       const stStat = l.striker && state.playerStats[l.striker] ? state.playerStats[l.striker] : null;
+      const nsStat = l.nonStriker && state.playerStats[l.nonStriker] ? state.playerStats[l.nonStriker] : null;
       const bwStat = l.bowler && state.playerStats[l.bowler] ? state.playerStats[l.bowler] : null;
 
       document.getElementById("liveScoreCard").innerHTML = `
@@ -520,34 +503,48 @@
           <span class="overs-txt">(${overs} ov)</span>
         </div>
         ${l.target ? `<div class="target-txt">Target: ${l.target}</div>` : ""}
-        ${(l.striker || l.bowler) ? `
+        ${(l.striker || l.nonStriker || l.bowler) ? `
           <div class="active-players">
-            <span>🏏 <strong>${l.striker || "-"}</strong> ${stStat ? `${stStat.runs} (${stStat.balls})` : ""}</span>
-            <span>🎯 <strong>${l.bowler || "-"}</strong> ${bwStat ? `${bwStat.wkts}-${bwStat.runsConceded} (${formatOvers(bwStat.ballsBowled)})` : ""}</span>
+            <span>🏏 <strong>${l.striker || "-"}*</strong> ${stStat ? `${stStat.runs}(${stStat.balls})` : ""}</span>
+            <span>🏃 <strong>${l.nonStriker || "-"}</strong> ${nsStat ? `${nsStat.runs}(${nsStat.balls})` : ""}</span>
+            <span class="bowler-row">🎯 <strong>${l.bowler || "-"}</strong> ${bwStat ? `${bwStat.wkts}-${bwStat.runsConceded} (${formatOvers(bwStat.ballsBowled)})` : ""}</span>
           </div>
         ` : ""}
+        ${l.lastWicket ? `<div class="muted" style="color:#fca5a5;margin-top:6px;">Last Wkt: ${l.lastWicket}</div>` : ""}
         <div class="balls-row">${hist.slice(-12).map(renderBallBadge).join("")}</div>
       `;
 
       document.getElementById("adminScorePreview").textContent = `${l.runs || 0}/${l.wickets || 0}`;
       document.getElementById("adminOversPreview").textContent = `(${overs} ov)`;
 
-      // Populate Striker & Bowler Dropdowns
-      const allPlayers = getAllPlayers();
+      // Populate Scorer Dropdowns
+      const allP = getAllPlayers();
+      const opts = allP.map(p => {
+        const n = getPlayerName(p);
+        const r = getPlayerRole(p);
+        return `<option value="${n}">${n}${r ? " ("+r+")" : ""}</option>`;
+      }).join("");
+
       const sSel = document.getElementById("strikerSelect");
+      const nsSel = document.getElementById("nonStrikerSelect");
       const bSel = document.getElementById("bowlerSelect");
-      if (sSel && bSel) {
-        const pOpts = allPlayers.map(p => `<option value="${p}">${p}</option>`).join("");
-        sSel.innerHTML = `<option value="">-- Striker (Batsman) --</option>` + pOpts;
-        bSel.innerHTML = `<option value="">-- Bowler --</option>` + pOpts;
+      const fSel = document.getElementById("fielderSelect");
+      if (sSel && nsSel && bSel && fSel) {
+        sSel.innerHTML = `<option value="">-- Striker --</option>` + opts;
+        nsSel.innerHTML = `<option value="">-- Non-Striker --</option>` + opts;
+        bSel.innerHTML = `<option value="">-- Bowler --</option>` + opts;
+        fSel.innerHTML = `<option value="">-- Fielder / WK (for W) --</option>` + opts;
         sSel.value = l.striker || "";
+        nsSel.value = l.nonStriker || "";
         bSel.value = l.bowler || "";
+        fSel.value = l.fielder || "";
       }
 
-      // Orange Cap & Purple Cap Leaderboards
+      // Stats Leaderboards
       const pList = Object.entries(state.playerStats || {}).map(([name, st]) => ({ name, ...st }));
       const batsmen = pList.filter(p => p.balls > 0 || p.runs > 0).sort((a, b) => b.runs - a.runs || a.balls - b.balls);
       const bowlers = pList.filter(p => p.ballsBowled > 0 || p.wkts > 0).sort((a, b) => b.wkts - a.wkts || a.runsConceded - b.runsConceded);
+      const fielders = pList.filter(p => (p.catches || 0) > 0).sort((a, b) => b.catches - a.catches);
 
       document.getElementById("ocName").textContent = batsmen.length ? batsmen[0].name : "-";
       document.getElementById("ocRuns").textContent = batsmen.length ? `${batsmen[0].runs} Runs` : "0 Runs";
@@ -560,31 +557,29 @@
       }).join("") : `<tr><td colspan="7" class="muted">No batting stats yet.</td></tr>`;
 
       document.getElementById("purpleTableBody").innerHTML = bowlers.length ? bowlers.map((p, i) => {
-        const decOv = p.ballsBowled / 6;
-        const econ = decOv > 0 ? (p.runsConceded / decOv).toFixed(2) : "0.00";
+        const econ = p.ballsBowled > 0 ? (p.runsConceded / (p.ballsBowled / 6)).toFixed(2) : "0.00";
         return `<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--purple);font-weight:900;">${p.wkts}</td><td>${formatOvers(p.ballsBowled)}</td><td>${p.runsConceded}</td><td>${econ}</td></tr>`;
       }).join("") : `<tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>`;
+
+      document.getElementById("fielderTableBody").innerHTML = fielders.length ? fielders.map((p, i) =>
+        `<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:#38bdf8;font-weight:900;">${p.catches}</td></tr>`
+      ).join("") : `<tr><td colspan="3" class="muted">No fielding stats yet.</td></tr>`;
 
       // Points Table
       const tableData = calculatePointsTable();
       document.getElementById("pointsTableBody").innerHTML = tableData.length ? tableData.map((t, i) => {
         const nrrStr = (t.nrr >= 0 ? "+" : "") + t.nrr.toFixed(3);
-        const nrrCls = t.nrr > 0 ? "nrr-pos" : (t.nrr < 0 ? "nrr-neg" : "");
-        return `<tr><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${nrrCls}">${nrrStr}</td></tr>`;
+        return `<tr><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${t.nrr>0?'nrr-pos':(t.nrr<0?'nrr-neg':'')}">${nrrStr}</td></tr>`;
       }).join("") : `<tr><td colspan="8" class="muted">No teams added yet.</td></tr>`;
 
-      // Public Results
       document.getElementById("publicResultsList").innerHTML = state.results.length ? state.results.map(r => {
-        let winner = "Match Tied";
-        if (r.runsA > r.runsB) winner = `${r.teamA} won`;
-        else if (r.runsB > r.runsA) winner = `${r.teamB} won`;
+        let winner = r.runsA > r.runsB ? `${r.teamA} won` : (r.runsB > r.runsA ? `${r.teamB} won` : "Match Tied");
         return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA} in ${r.oversA})</strong><strong>${r.teamB} (${r.runsB} in ${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:4px;font-weight:700;">${winner}</div></div>`;
       }).join("") : `<p class="muted">No match results entered yet.</p>`;
 
       const teamOpts = `<option value="">-- Select Team --</option>` + state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
       document.getElementById("resTeamA").innerHTML = teamOpts;
       document.getElementById("resTeamB").innerHTML = teamOpts;
-
       document.getElementById("adminResultsList").innerHTML = state.results.map((r, idx) => `
         <div class="list-item flex-between">
           <div style="font-size:12.5px;"><strong>${r.teamA}</strong> ${r.runsA} (${r.oversA}) vs <strong>${r.teamB}</strong> ${r.runsB} (${r.oversB})</div>
@@ -594,17 +589,13 @@
 
       // Fixtures
       document.getElementById("publicFixturesList").innerHTML = state.fixtures.length ? state.fixtures.map(f => `
-        <div class="list-item">
-          <div class="flex-between"><strong>${f.teamA} vs ${f.teamB}</strong><span class="status-badge status-${f.status}">${f.status}</span></div>
-          <div class="muted" style="margin-top:4px;">${f.time || "TBA"}</div>
-        </div>
+        <div class="list-item"><div class="flex-between"><strong>${f.teamA} vs ${f.teamB}</strong><span class="status-badge status-${f.status}">${f.status}</span></div><div class="muted" style="margin-top:4px;">${f.time || "TBA"}</div></div>
       `).join("") : `<p class="muted">No fixtures added yet.</p>`;
 
       const sel = document.getElementById("activeMatchSelect");
-      const currentTitle = state.live.matchTitle;
       sel.innerHTML = `<option value="">-- Select Match --</option>` + state.fixtures.map(f => {
         const title = `${f.teamA} vs ${f.teamB}`;
-        return `<option value="${title}" ${title === currentTitle ? "selected" : ""}>${title}</option>`;
+        return `<option value="${title}" ${title === l.matchTitle ? "selected" : ""}>${title}</option>`;
       }).join("");
 
       document.getElementById("adminFixturesList").innerHTML = state.fixtures.map((f, idx) => `
@@ -621,11 +612,13 @@
         </div>
       `).join("");
 
-      // Teams
+      // Teams (with C / WK / AR roles)
       document.getElementById("publicTeamsList").innerHTML = state.teams.length ? state.teams.map(t => `
         <div class="list-item">
           <strong style="color:var(--gold);">${t.name} (${(t.players||[]).length})</strong>
-          <div class="muted" style="margin-top:6px;">${(t.players||[]).length ? t.players.map((p, i) => `${i+1}. ${p}`).join(" • ") : "No players added yet"}</div>
+          <div class="muted" style="margin-top:6px;line-height:1.7;">
+            ${(t.players||[]).length ? t.players.map((p, i) => `${i+1}. ${getPlayerName(p)}${roleBadge(getPlayerRole(p))}`).join(" • ") : "No players added yet"}
+          </div>
         </div>
       `).join("") : `<p class="muted">No teams added yet.</p>`;
 
@@ -638,13 +631,19 @@
           <div style="margin-bottom:8px;">
             ${(t.players||[]).map((p, pIdx) => `
               <div class="flex-between" style="padding:4px 0;border-bottom:1px solid #1e293b;font-size:13px;">
-                <span>${pIdx+1}. ${p}</span>
+                <span>${pIdx+1}. ${getPlayerName(p)}${roleBadge(getPlayerRole(p))}</span>
                 <span style="color:#ef4444;cursor:pointer;font-weight:bold;" onclick="deletePlayer(${tIdx}, ${pIdx})">×</span>
               </div>
             `).join("")}
           </div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="pIn_${tIdx}" placeholder="Player name..." />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="pIn_${tIdx}" placeholder="Player name..." style="flex:2;min-width:120px;" />
+            <select id="pRole_${tIdx}" style="flex:1;min-width:85px;">
+              <option value="">Player</option>
+              <option value="C">Captain (C)</option>
+              <option value="WK">WK</option>
+              <option value="AR">All-Rounder</option>
+            </select>
             <button class="btn btn-green" onclick="addPlayer(${tIdx})">+ Add</button>
           </div>
         </div>
@@ -657,7 +656,15 @@
     }
     function saveLivePlayers() {
       state.live.striker = document.getElementById("strikerSelect").value;
+      state.live.nonStriker = document.getElementById("nonStrikerSelect").value;
       state.live.bowler = document.getElementById("bowlerSelect").value;
+      state.live.fielder = document.getElementById("fielderSelect").value;
+      pushData();
+    }
+    function swapStrike() {
+      const tmp = state.live.striker;
+      state.live.striker = state.live.nonStriker;
+      state.live.nonStriker = tmp;
       pushData();
     }
     function saveMatchInfo() {
@@ -674,10 +681,12 @@
       if (!state.live.history) state.live.history = [];
       const striker = state.live.striker || "";
       const bowler = state.live.bowler || "";
-      state.live.history.push({ type, striker, bowler });
+      const fielder = state.live.fielder || "";
+      state.live.history.push({ type, striker, bowler, fielder });
 
       const st = ensurePlayer(striker);
       const bw = ensurePlayer(bowler);
+      const fl = ensurePlayer(fielder);
 
       if (type === "WD" || type === "NB") {
         state.live.runs += 1;
@@ -687,19 +696,18 @@
         state.live.legalBalls += 1;
         if (st) st.balls += 1;
         if (bw) { bw.wkts += 1; bw.ballsBowled += 1; }
+        if (fl) fl.catches += 1;
+        state.live.lastWicket = `${striker || "Batsman"} out${fielder ? " (c/ro " + fielder + ")" : ""}${bowler ? " b " + bowler : ""}`;
       } else {
         const r = parseInt(type, 10);
         state.live.runs += r;
         state.live.legalBalls += 1;
-        if (st) {
-          st.runs += r;
-          st.balls += 1;
-          if (r === 4) st.fours += 1;
-          if (r === 6) st.sixes += 1;
-        }
-        if (bw) {
-          bw.runsConceded += r;
-          bw.ballsBowled += 1;
+        if (st) { st.runs += r; st.balls += 1; if (r === 4) st.fours += 1; if (r === 6) st.sixes += 1; }
+        if (bw) { bw.runsConceded += r; bw.ballsBowled += 1; }
+        if (r % 2 === 1) {
+          const tmp = state.live.striker;
+          state.live.striker = state.live.nonStriker;
+          state.live.nonStriker = tmp;
         }
       }
       pushData();
@@ -711,6 +719,7 @@
       const type = typeof item === "object" ? item.type : item;
       const st = typeof item === "object" && item.striker ? state.playerStats[item.striker] : null;
       const bw = typeof item === "object" && item.bowler ? state.playerStats[item.bowler] : null;
+      const fl = typeof item === "object" && item.fielder ? state.playerStats[item.fielder] : null;
 
       if (type === "WD" || type === "NB") {
         state.live.runs = Math.max(0, state.live.runs - 1);
@@ -720,27 +729,20 @@
         state.live.legalBalls = Math.max(0, state.live.legalBalls - 1);
         if (st) st.balls = Math.max(0, st.balls - 1);
         if (bw) { bw.wkts = Math.max(0, bw.wkts - 1); bw.ballsBowled = Math.max(0, bw.ballsBowled - 1); }
+        if (fl) fl.catches = Math.max(0, fl.catches - 1);
       } else {
         const r = parseInt(type, 10);
         state.live.runs = Math.max(0, state.live.runs - r);
         state.live.legalBalls = Math.max(0, state.live.legalBalls - 1);
-        if (st) {
-          st.runs = Math.max(0, st.runs - r);
-          st.balls = Math.max(0, st.balls - 1);
-          if (r === 4) st.fours = Math.max(0, st.fours - 1);
-          if (r === 6) st.sixes = Math.max(0, st.sixes - 1);
-        }
-        if (bw) {
-          bw.runsConceded = Math.max(0, bw.runsConceded - r);
-          bw.ballsBowled = Math.max(0, bw.ballsBowled - 1);
-        }
+        if (st) { st.runs = Math.max(0, st.runs - r); st.balls = Math.max(0, st.balls - 1); if (r === 4) st.fours = Math.max(0, st.fours - 1); if (r === 6) st.sixes = Math.max(0, st.sixes - 1); }
+        if (bw) { bw.runsConceded = Math.max(0, bw.runsConceded - r); bw.ballsBowled = Math.max(0, bw.ballsBowled - 1); }
       }
       pushData();
     }
 
     function resetInnings() {
-      if (!confirm("Innings score-ai 0/0 nu reset pannalama? (Player tournament stats safe-ah irukkum)")) return;
-      state.live.runs = 0; state.live.wickets = 0; state.live.legalBalls = 0; state.live.history = [];
+      if (!confirm("Innings score-ai 0/0 nu reset pannalama?")) return;
+      state.live.runs = 0; state.live.wickets = 0; state.live.legalBalls = 0; state.live.history = []; state.live.lastWicket = "";
       pushData();
     }
 
@@ -752,35 +754,25 @@
       const oversA = parseFloat(document.getElementById("resOversA").value);
       const oversB = parseFloat(document.getElementById("resOversB").value);
       if (!teamA || !teamB || teamA === teamB) return alert("Different Team A & Team B select pannunga!");
-      if (isNaN(runsA) || isNaN(runsB) || isNaN(oversA) || isNaN(oversB) || oversA <= 0 || oversB <= 0) {
-        return alert("Valid Runs and Overs enter pannunga!");
-      }
+      if (isNaN(runsA) || isNaN(runsB) || isNaN(oversA) || isNaN(oversB) || oversA <= 0 || oversB <= 0) return alert("Valid Runs and Overs enter pannunga!");
       state.results.push({ teamA, teamB, runsA, runsB, oversA, oversB });
-      document.getElementById("resRunsA").value = "";
-      document.getElementById("resRunsB").value = "";
-      document.getElementById("resOversA").value = "";
-      document.getElementById("resOversB").value = "";
+      document.getElementById("resRunsA").value = ""; document.getElementById("resRunsB").value = "";
+      document.getElementById("resOversA").value = ""; document.getElementById("resOversB").value = "";
       pushData();
     }
-    function deleteResult(idx) {
-      if (confirm("Indha match result-ai delete pannalama?")) { state.results.splice(idx, 1); pushData(); }
-    }
+    function deleteResult(idx) { if (confirm("Delete this result?")) { state.results.splice(idx, 1); pushData(); } }
     function addFixture() {
       const teamA = document.getElementById("fixTeamA").value.trim();
       const teamB = document.getElementById("fixTeamB").value.trim();
       const time = document.getElementById("fixTime").value.trim();
       const status = document.getElementById("fixStatus").value;
-      if (!teamA || !teamB) return alert("Team A & Team B rendum enter pannunga!");
+      if (!teamA || !teamB) return alert("Team A & Team B enter pannunga!");
       state.fixtures.push({ teamA, teamB, time, status });
-      document.getElementById("fixTeamA").value = "";
-      document.getElementById("fixTeamB").value = "";
-      document.getElementById("fixTime").value = "";
+      document.getElementById("fixTeamA").value = ""; document.getElementById("fixTeamB").value = ""; document.getElementById("fixTime").value = "";
       pushData();
     }
     function changeFixtureStatus(idx, newStatus) { state.fixtures[idx].status = newStatus; pushData(); }
-    function deleteFixture(idx) {
-      if (confirm("Indha match-ai delete pannalama?")) { state.fixtures.splice(idx, 1); pushData(); }
-    }
+    function deleteFixture(idx) { if (confirm("Delete this match?")) { state.fixtures.splice(idx, 1); pushData(); } }
     function addTeam() {
       const name = document.getElementById("newTeamName").value.trim();
       if (!name) return alert("Team name enter pannunga!");
@@ -788,15 +780,14 @@
       document.getElementById("newTeamName").value = "";
       pushData();
     }
-    function deleteTeam(idx) {
-      if (confirm("Indha team-ai delete pannalama?")) { state.teams.splice(idx, 1); pushData(); }
-    }
+    function deleteTeam(idx) { if (confirm("Delete this team?")) { state.teams.splice(idx, 1); pushData(); } }
     function addPlayer(tIdx) {
       const input = document.getElementById("pIn_" + tIdx);
+      const roleSel = document.getElementById("pRole_" + tIdx);
       const name = input.value.trim();
       if (!name) return;
       if (!state.teams[tIdx].players) state.teams[tIdx].players = [];
-      state.teams[tIdx].players.push(name);
+      state.teams[tIdx].players.push({ name, role: roleSel.value });
       input.value = "";
       pushData();
     }
