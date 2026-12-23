@@ -8,7 +8,8 @@
     :root {
       --gold: #f5c542;
       --gold-light: #f3e5ab;
-      --maroon: #581c2c;
+      --orange: #f97316;
+      --purple: #a855f7;
       --navy: #0f172a;
       --navy-card: #1e293b;
       --text: #f8fafc;
@@ -45,9 +46,9 @@
       border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10;
     }
     nav button {
-      flex: 1; min-width: max-content; padding: 8px 11px;
+      flex: 1; min-width: max-content; padding: 8px 10px;
       border: 1px solid #334155; border-radius: 8px;
-      background: #1e293b; color: var(--text); font-size: 12.5px;
+      background: #1e293b; color: var(--text); font-size: 12px;
       font-weight: 600; cursor: pointer;
     }
     nav button.active { background: var(--gold); color: #000; border-color: var(--gold); }
@@ -61,6 +62,17 @@
       border-radius: 12px; padding: 14px; margin-bottom: 14px;
     }
     .card h2, .card h3 { color: var(--gold); font-size: 16px; margin-bottom: 10px; }
+
+    .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .cap-card {
+      border-radius: 12px; padding: 12px; text-align: center;
+      border: 1px solid #334155;
+    }
+    .cap-orange { background: linear-gradient(135deg, #431407, #1e293b); border-color: var(--orange); }
+    .cap-purple { background: linear-gradient(135deg, #3b0764, #1e293b); border-color: var(--purple); }
+    .cap-label { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+    .cap-name { font-size: 16px; font-weight: 900; margin: 6px 0 2px; color: #fff; }
+    .cap-stat { font-size: 20px; font-weight: 900; }
 
     .live-banner {
       display: flex; justify-content: space-between; align-items: center;
@@ -76,6 +88,11 @@
     .overs-txt { font-size: 15px; color: var(--gold-light); margin-left: 6px; font-weight: 600; }
     .match-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
     .target-txt { font-size: 13px; color: #38bdf8; margin-top: 6px; font-weight: 600; }
+    .active-players {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #0f172a; border-radius: 8px; padding: 8px 10px;
+      margin-top: 10px; font-size: 13px;
+    }
 
     .balls-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .ball {
@@ -86,12 +103,11 @@
     .ball.b4 { background: var(--blue); }
     .ball.b6 { background: var(--green); color: #000; }
     .ball.bW { background: var(--red); }
-    .ball.bEx { background: #a855f7; }
+    .ball.bEx { background: var(--purple); }
 
-    /* Points Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid #334155; }
+    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #334155; }
     th { background: #0f172a; color: var(--gold); font-size: 12px; font-weight: 800; }
     td.team-col, th.team-col { text-align: left; padding-left: 8px; }
     .nrr-pos { color: var(--green); font-weight: 700; }
@@ -146,7 +162,8 @@
 
   <nav>
     <button class="active" onclick="showTab('live', this)">🔴 Live</button>
-    <button onclick="showTab('points', this)">🏆 Points Table</button>
+    <button onclick="showTab('stats', this)">⭐ Stats</button>
+    <button onclick="showTab('points', this)">🏆 Points</button>
     <button onclick="showTab('fixtures', this)">📅 Fixtures</button>
     <button onclick="showTab('teams', this)">🏏 Teams</button>
     <button onclick="showTab('admin', this)">🔐 Admin</button>
@@ -159,6 +176,50 @@
     <div id="tab-live" class="tab-section active">
       <div class="card" id="liveScoreCard">
         <p class="muted">No live match started yet.</p>
+      </div>
+    </div>
+
+    <!-- STATS / ORANGE & PURPLE CAP TAB -->
+    <div id="tab-stats" class="tab-section">
+      <div class="cap-grid">
+        <div class="cap-card cap-orange">
+          <div class="cap-label" style="color:var(--orange);">🧡 Orange Cap</div>
+          <div class="cap-name" id="ocName">-</div>
+          <div class="cap-stat" style="color:var(--orange);" id="ocRuns">0 Runs</div>
+        </div>
+        <div class="cap-card cap-purple">
+          <div class="cap-label" style="color:var(--purple);">💜 Purple Cap</div>
+          <div class="cap-name" id="pcName">-</div>
+          <div class="cap-stat" style="color:var(--purple);" id="pcWkts">0 Wkts</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🏏 Top Batsmen (Most Runs)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th class="team-col">Batsman</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>SR</th></tr>
+            </thead>
+            <tbody id="orangeTableBody">
+              <tr><td colspan="7" class="muted">No batting stats yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎯 Top Bowlers (Most Wickets)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th class="team-col">Bowler</th><th>Wkts</th><th>Overs</th><th>Runs</th><th>Econ</th></tr>
+            </thead>
+            <tbody id="purpleTableBody">
+              <tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -214,7 +275,7 @@
     <div id="tab-admin" class="tab-section">
       <div class="card" id="adminLockCard">
         <h2>🔐 Admin Login</h2>
-        <p class="muted" style="margin-bottom:10px;">Enter Admin PIN to manage Teams, Players, Fixtures, Live Score & Points Table.</p>
+        <p class="muted" style="margin-bottom:10px;">Enter Admin PIN to manage Teams, Players, Fixtures, Live Score, Stats & Points Table.</p>
         <div class="row">
           <input type="password" id="adminPinInput" placeholder="Enter PIN" />
           <button class="btn btn-gold" onclick="unlockAdmin()">Unlock</button>
@@ -222,12 +283,20 @@
       </div>
 
       <div id="adminPanel" style="display:none;">
-        <!-- LIVE SCORER -->
+        <!-- LIVE SCORER WITH BATSMAN & BOWLER -->
         <div class="card">
           <h3>⚡ Ball-by-Ball Live Scorer</h3>
           <div class="row">
             <select id="activeMatchSelect" onchange="updateActiveMatch()"></select>
             <input type="text" id="battingTeamInput" placeholder="Batting Team Name" />
+          </div>
+          <div class="row">
+            <select id="strikerSelect" onchange="saveLivePlayers()">
+              <option value="">-- Striker (Batsman) --</option>
+            </select>
+            <select id="bowlerSelect" onchange="saveLivePlayers()">
+              <option value="">-- Bowler --</option>
+            </select>
           </div>
           <div class="row">
             <input type="number" id="targetInput" placeholder="Target (2nd inn optional)" />
@@ -251,12 +320,12 @@
             <button style="background:#f59e0b;color:#000;" onclick="undoBall()">UNDO</button>
             <button style="background:#64748b;color:#fff;grid-column:span 2;" onclick="resetInnings()">Reset Innings</button>
           </div>
+          <p class="muted" style="margin-top:8px;">Tip: First <strong>Teams</strong> tab-la players add pannunga — apram inga Striker & Bowler dropdown-la kaattum, Orange/Purple Cap auto-update aagum!</p>
         </div>
 
         <!-- MATCH RESULT FOR AUTO POINTS & NRR -->
         <div class="card">
           <h3>🏆 Add Match Result (Auto Points & NRR)</h3>
-          <p class="muted" style="margin-bottom:8px;">Overs format: <strong>4.3</strong> = 4 overs 3 balls. All-out team-ku full match overs podunga.</p>
           <div class="row">
             <select id="resTeamA"></select>
             <input type="number" id="resRunsA" placeholder="Runs" />
@@ -319,15 +388,18 @@
       teams: [],
       fixtures: [],
       results: [],
+      playerStats: {}, // { "PlayerName": { runs, balls, fours, sixes, wkts, ballsBowled, runsConceded } }
       live: {
         matchTitle: "No Active Match",
         battingTeam: "",
+        striker: "",
+        bowler: "",
         runs: 0,
         wickets: 0,
         legalBalls: 0,
         target: "",
         note: "",
-        history: []
+        history: [] // objects { type, striker, bowler } or string
       }
     };
 
@@ -337,6 +409,7 @@
         state.teams = data.teams || [];
         state.fixtures = data.fixtures || [];
         state.results = data.results || [];
+        state.playerStats = data.playerStats || {};
         state.live = data.live || state.live;
       }
       document.getElementById("syncStatus").textContent = "🟢 Live Sync Active";
@@ -345,9 +418,7 @@
       document.getElementById("syncStatus").textContent = "🔴 Sync Error: " + err.message;
     });
 
-    function pushData() {
-      db.ref("cxia_data").set(state);
-    }
+    function pushData() { db.ref("cxia_data").set(state); }
 
     function showTab(tabName, btn) {
       document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
@@ -378,7 +449,16 @@
       return o + (Math.min(b, 5) / 6);
     }
 
-    function renderBallBadge(b) {
+    function ensurePlayer(name) {
+      if (!name) return null;
+      if (!state.playerStats[name]) {
+        state.playerStats[name] = { runs: 0, balls: 0, fours: 0, sixes: 0, wkts: 0, ballsBowled: 0, runsConceded: 0 };
+      }
+      return state.playerStats[name];
+    }
+
+    function renderBallBadge(item) {
+      const b = typeof item === "object" ? item.type : item;
       let cls = "ball";
       if (b === "4") cls += " b4";
       else if (b === "6") cls += " b6";
@@ -387,46 +467,47 @@
       return `<span class="${cls}">${b}</span>`;
     }
 
+    function getAllPlayers() {
+      const all = [];
+      state.teams.forEach(t => {
+        (t.players || []).forEach(p => all.push(p));
+      });
+      return all;
+    }
+
     function calculatePointsTable() {
       const stats = {};
       state.teams.forEach(t => {
         stats[t.name] = { name: t.name, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
       });
-
       state.results.forEach(r => {
         if (!stats[r.teamA]) stats[r.teamA] = { name: r.teamA, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
         if (!stats[r.teamB]) stats[r.teamB] = { name: r.teamB, m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
-
-        const A = stats[r.teamA];
-        const B = stats[r.teamB];
-        const ovA = oversToDecimal(r.oversA);
-        const ovB = oversToDecimal(r.oversB);
-
+        const A = stats[r.teamA], B = stats[r.teamB];
+        const ovA = oversToDecimal(r.oversA), ovB = oversToDecimal(r.oversB);
         A.m++; B.m++;
         A.rf += r.runsA; A.of += ovA; A.ra += r.runsB; A.oa += ovB;
         B.rf += r.runsB; B.of += ovB; B.ra += r.runsA; B.oa += ovA;
-
         if (r.runsA > r.runsB) { A.w++; A.pts += 2; B.l++; }
         else if (r.runsB > r.runsA) { B.w++; B.pts += 2; A.l++; }
         else { A.t++; B.t++; A.pts += 1; B.pts += 1; }
       });
-
       return Object.values(stats).map(s => {
         const rrFor = s.of > 0 ? s.rf / s.of : 0;
         const rrAg = s.oa > 0 ? s.ra / s.oa : 0;
         s.nrr = (s.of > 0 || s.oa > 0) ? (rrFor - rrAg) : 0;
         return s;
-      }).sort((a, b) => {
-        if (b.pts !== a.pts) return b.pts - a.pts;
-        return b.nrr - a.nrr;
-      });
+      }).sort((a, b) => (b.pts !== a.pts ? b.pts - a.pts : b.nrr - a.nrr));
     }
 
     function renderAll() {
-      // Live Card
       const l = state.live || {};
       const hist = l.history || [];
       const overs = formatOvers(l.legalBalls || 0);
+
+      const stStat = l.striker && state.playerStats[l.striker] ? state.playerStats[l.striker] : null;
+      const bwStat = l.bowler && state.playerStats[l.bowler] ? state.playerStats[l.bowler] : null;
+
       document.getElementById("liveScoreCard").innerHTML = `
         <div class="live-banner">
           <span class="live-pill">● LIVE</span>
@@ -439,105 +520,96 @@
           <span class="overs-txt">(${overs} ov)</span>
         </div>
         ${l.target ? `<div class="target-txt">Target: ${l.target}</div>` : ""}
+        ${(l.striker || l.bowler) ? `
+          <div class="active-players">
+            <span>🏏 <strong>${l.striker || "-"}</strong> ${stStat ? `${stStat.runs} (${stStat.balls})` : ""}</span>
+            <span>🎯 <strong>${l.bowler || "-"}</strong> ${bwStat ? `${bwStat.wkts}-${bwStat.runsConceded} (${formatOvers(bwStat.ballsBowled)})` : ""}</span>
+          </div>
+        ` : ""}
         <div class="balls-row">${hist.slice(-12).map(renderBallBadge).join("")}</div>
       `;
 
       document.getElementById("adminScorePreview").textContent = `${l.runs || 0}/${l.wickets || 0}`;
       document.getElementById("adminOversPreview").textContent = `(${overs} ov)`;
 
+      // Populate Striker & Bowler Dropdowns
+      const allPlayers = getAllPlayers();
+      const sSel = document.getElementById("strikerSelect");
+      const bSel = document.getElementById("bowlerSelect");
+      if (sSel && bSel) {
+        const pOpts = allPlayers.map(p => `<option value="${p}">${p}</option>`).join("");
+        sSel.innerHTML = `<option value="">-- Striker (Batsman) --</option>` + pOpts;
+        bSel.innerHTML = `<option value="">-- Bowler --</option>` + pOpts;
+        sSel.value = l.striker || "";
+        bSel.value = l.bowler || "";
+      }
+
+      // Orange Cap & Purple Cap Leaderboards
+      const pList = Object.entries(state.playerStats || {}).map(([name, st]) => ({ name, ...st }));
+      const batsmen = pList.filter(p => p.balls > 0 || p.runs > 0).sort((a, b) => b.runs - a.runs || a.balls - b.balls);
+      const bowlers = pList.filter(p => p.ballsBowled > 0 || p.wkts > 0).sort((a, b) => b.wkts - a.wkts || a.runsConceded - b.runsConceded);
+
+      document.getElementById("ocName").textContent = batsmen.length ? batsmen[0].name : "-";
+      document.getElementById("ocRuns").textContent = batsmen.length ? `${batsmen[0].runs} Runs` : "0 Runs";
+      document.getElementById("pcName").textContent = bowlers.length ? bowlers[0].name : "-";
+      document.getElementById("pcWkts").textContent = bowlers.length ? `${bowlers[0].wkts} Wkts` : "0 Wkts";
+
+      document.getElementById("orangeTableBody").innerHTML = batsmen.length ? batsmen.map((p, i) => {
+        const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : "0.0";
+        return `<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--orange);font-weight:900;">${p.runs}</td><td>${p.balls}</td><td>${p.fours}</td><td>${p.sixes}</td><td>${sr}</td></tr>`;
+      }).join("") : `<tr><td colspan="7" class="muted">No batting stats yet.</td></tr>`;
+
+      document.getElementById("purpleTableBody").innerHTML = bowlers.length ? bowlers.map((p, i) => {
+        const decOv = p.ballsBowled / 6;
+        const econ = decOv > 0 ? (p.runsConceded / decOv).toFixed(2) : "0.00";
+        return `<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--purple);font-weight:900;">${p.wkts}</td><td>${formatOvers(p.ballsBowled)}</td><td>${p.runsConceded}</td><td>${econ}</td></tr>`;
+      }).join("") : `<tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>`;
+
       // Points Table
       const tableData = calculatePointsTable();
-      const tbody = document.getElementById("pointsTableBody");
-      if (!tableData.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="muted">No teams added yet.</td></tr>`;
-      } else {
-        tbody.innerHTML = tableData.map((t, i) => {
-          const nrrStr = (t.nrr >= 0 ? "+" : "") + t.nrr.toFixed(3);
-          const nrrCls = t.nrr > 0 ? "nrr-pos" : (t.nrr < 0 ? "nrr-neg" : "");
-          return `
-            <tr>
-              <td>${i + 1}</td>
-              <td class="team-col"><strong>${t.name}</strong></td>
-              <td>${t.m}</td>
-              <td>${t.w}</td>
-              <td>${t.l}</td>
-              <td>${t.t}</td>
-              <td class="pts-col">${t.pts}</td>
-              <td class="${nrrCls}">${nrrStr}</td>
-            </tr>
-          `;
-        }).join("");
-      }
+      document.getElementById("pointsTableBody").innerHTML = tableData.length ? tableData.map((t, i) => {
+        const nrrStr = (t.nrr >= 0 ? "+" : "") + t.nrr.toFixed(3);
+        const nrrCls = t.nrr > 0 ? "nrr-pos" : (t.nrr < 0 ? "nrr-neg" : "");
+        return `<tr><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${nrrCls}">${nrrStr}</td></tr>`;
+      }).join("") : `<tr><td colspan="8" class="muted">No teams added yet.</td></tr>`;
 
       // Public Results
-      const pubRes = document.getElementById("publicResultsList");
-      if (!state.results.length) {
-        pubRes.innerHTML = `<p class="muted">No match results entered yet.</p>`;
-      } else {
-        pubRes.innerHTML = state.results.map(r => {
-          let winner = "Match Tied";
-          if (r.runsA > r.runsB) winner = `${r.teamA} won`;
-          else if (r.runsB > r.runsA) winner = `${r.teamB} won`;
-          return `
-            <div class="list-item">
-              <div class="flex-between">
-                <strong>${r.teamA} (${r.runsA} in ${r.oversA})</strong>
-                <strong>${r.teamB} (${r.runsB} in ${r.oversB})</strong>
-              </div>
-              <div class="muted" style="color:var(--green);margin-top:4px;font-weight:700;">${winner}</div>
-            </div>
-          `;
-        }).join("");
-      }
+      document.getElementById("publicResultsList").innerHTML = state.results.length ? state.results.map(r => {
+        let winner = "Match Tied";
+        if (r.runsA > r.runsB) winner = `${r.teamA} won`;
+        else if (r.runsB > r.runsA) winner = `${r.teamB} won`;
+        return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA} in ${r.oversA})</strong><strong>${r.teamB} (${r.runsB} in ${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:4px;font-weight:700;">${winner}</div></div>`;
+      }).join("") : `<p class="muted">No match results entered yet.</p>`;
 
-      // Admin Result Team Dropdowns
-      const teamOpts = `<option value="">-- Select Team --</option>` +
-        state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+      const teamOpts = `<option value="">-- Select Team --</option>` + state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
       document.getElementById("resTeamA").innerHTML = teamOpts;
       document.getElementById("resTeamB").innerHTML = teamOpts;
 
-      // Admin Results List
       document.getElementById("adminResultsList").innerHTML = state.results.map((r, idx) => `
         <div class="list-item flex-between">
-          <div style="font-size:12.5px;">
-            <strong>${r.teamA}</strong> ${r.runsA} (${r.oversA}) vs <strong>${r.teamB}</strong> ${r.runsB} (${r.oversB})
-          </div>
+          <div style="font-size:12.5px;"><strong>${r.teamA}</strong> ${r.runsA} (${r.oversA}) vs <strong>${r.teamB}</strong> ${r.runsB} (${r.oversB})</div>
           <button class="btn btn-red" style="padding:4px 8px;" onclick="deleteResult(${idx})">×</button>
         </div>
       `).join("");
 
-      // Public Fixtures
-      const pubFix = document.getElementById("publicFixturesList");
-      if (!state.fixtures.length) {
-        pubFix.innerHTML = `<p class="muted">No fixtures added yet.</p>`;
-      } else {
-        pubFix.innerHTML = state.fixtures.map(f => `
-          <div class="list-item">
-            <div class="flex-between">
-              <strong>${f.teamA} vs ${f.teamB}</strong>
-              <span class="status-badge status-${f.status}">${f.status}</span>
-            </div>
-            <div class="muted" style="margin-top:4px;">${f.time || "TBA"}</div>
-          </div>
-        `).join("");
-      }
+      // Fixtures
+      document.getElementById("publicFixturesList").innerHTML = state.fixtures.length ? state.fixtures.map(f => `
+        <div class="list-item">
+          <div class="flex-between"><strong>${f.teamA} vs ${f.teamB}</strong><span class="status-badge status-${f.status}">${f.status}</span></div>
+          <div class="muted" style="margin-top:4px;">${f.time || "TBA"}</div>
+        </div>
+      `).join("") : `<p class="muted">No fixtures added yet.</p>`;
 
-      // Admin Active Match Dropdown
       const sel = document.getElementById("activeMatchSelect");
       const currentTitle = state.live.matchTitle;
-      sel.innerHTML = `<option value="">-- Select Match --</option>` +
-        state.fixtures.map(f => {
-          const title = `${f.teamA} vs ${f.teamB}`;
-          return `<option value="${title}" ${title === currentTitle ? "selected" : ""}>${title}</option>`;
-        }).join("");
+      sel.innerHTML = `<option value="">-- Select Match --</option>` + state.fixtures.map(f => {
+        const title = `${f.teamA} vs ${f.teamB}`;
+        return `<option value="${title}" ${title === currentTitle ? "selected" : ""}>${title}</option>`;
+      }).join("");
 
-      // Admin Fixtures
       document.getElementById("adminFixturesList").innerHTML = state.fixtures.map((f, idx) => `
         <div class="list-item flex-between">
-          <div>
-            <strong>${f.teamA} vs ${f.teamB}</strong>
-            <div class="muted">${f.time || "TBA"} • ${f.status}</div>
-          </div>
+          <div><strong>${f.teamA} vs ${f.teamB}</strong><div class="muted">${f.time || "TBA"} • ${f.status}</div></div>
           <div style="display:flex;gap:4px;">
             <select style="width:auto;padding:4px;font-size:12px;" onchange="changeFixtureStatus(${idx}, this.value)">
               <option value="UPCOMING" ${f.status==="UPCOMING"?"selected":""}>UPCOMING</option>
@@ -549,22 +621,14 @@
         </div>
       `).join("");
 
-      // Public Teams
-      const pubTeams = document.getElementById("publicTeamsList");
-      if (!state.teams.length) {
-        pubTeams.innerHTML = `<p class="muted">No teams added yet.</p>`;
-      } else {
-        pubTeams.innerHTML = state.teams.map(t => `
-          <div class="list-item">
-            <strong style="color:var(--gold);">${t.name} (${(t.players||[]).length})</strong>
-            <div class="muted" style="margin-top:6px;">
-              ${(t.players||[]).length ? t.players.map((p, i) => `${i+1}. ${p}`).join(" • ") : "No players added yet"}
-            </div>
-          </div>
-        `).join("");
-      }
+      // Teams
+      document.getElementById("publicTeamsList").innerHTML = state.teams.length ? state.teams.map(t => `
+        <div class="list-item">
+          <strong style="color:var(--gold);">${t.name} (${(t.players||[]).length})</strong>
+          <div class="muted" style="margin-top:6px;">${(t.players||[]).length ? t.players.map((p, i) => `${i+1}. ${p}`).join(" • ") : "No players added yet"}</div>
+        </div>
+      `).join("") : `<p class="muted">No teams added yet.</p>`;
 
-      // Admin Teams
       document.getElementById("adminTeamsList").innerHTML = state.teams.map((t, tIdx) => `
         <div class="list-item">
           <div class="flex-between" style="margin-bottom:8px;">
@@ -587,10 +651,14 @@
       `).join("");
     }
 
-    // Live Scorer Actions
     function updateActiveMatch() {
       const val = document.getElementById("activeMatchSelect").value;
       if (val) { state.live.matchTitle = val; pushData(); }
+    }
+    function saveLivePlayers() {
+      state.live.striker = document.getElementById("strikerSelect").value;
+      state.live.bowler = document.getElementById("bowlerSelect").value;
+      pushData();
     }
     function saveMatchInfo() {
       const bt = document.getElementById("battingTeamInput").value.trim();
@@ -601,29 +669,81 @@
       if (nt) state.live.note = nt;
       pushData();
     }
+
     function addBall(type) {
       if (!state.live.history) state.live.history = [];
-      state.live.history.push(type);
-      if (type === "WD" || type === "NB") state.live.runs += 1;
-      else if (type === "W") { state.live.wickets += 1; state.live.legalBalls += 1; }
-      else { state.live.runs += parseInt(type, 10); state.live.legalBalls += 1; }
+      const striker = state.live.striker || "";
+      const bowler = state.live.bowler || "";
+      state.live.history.push({ type, striker, bowler });
+
+      const st = ensurePlayer(striker);
+      const bw = ensurePlayer(bowler);
+
+      if (type === "WD" || type === "NB") {
+        state.live.runs += 1;
+        if (bw) bw.runsConceded += 1;
+      } else if (type === "W") {
+        state.live.wickets += 1;
+        state.live.legalBalls += 1;
+        if (st) st.balls += 1;
+        if (bw) { bw.wkts += 1; bw.ballsBowled += 1; }
+      } else {
+        const r = parseInt(type, 10);
+        state.live.runs += r;
+        state.live.legalBalls += 1;
+        if (st) {
+          st.runs += r;
+          st.balls += 1;
+          if (r === 4) st.fours += 1;
+          if (r === 6) st.sixes += 1;
+        }
+        if (bw) {
+          bw.runsConceded += r;
+          bw.ballsBowled += 1;
+        }
+      }
       pushData();
     }
+
     function undoBall() {
       if (!state.live.history || !state.live.history.length) return;
-      const last = state.live.history.pop();
-      if (last === "WD" || last === "NB") state.live.runs = Math.max(0, state.live.runs - 1);
-      else if (last === "W") { state.live.wickets = Math.max(0, state.live.wickets - 1); state.live.legalBalls = Math.max(0, state.live.legalBalls - 1); }
-      else { state.live.runs = Math.max(0, state.live.runs - parseInt(last, 10)); state.live.legalBalls = Math.max(0, state.live.legalBalls - 1); }
+      const item = state.live.history.pop();
+      const type = typeof item === "object" ? item.type : item;
+      const st = typeof item === "object" && item.striker ? state.playerStats[item.striker] : null;
+      const bw = typeof item === "object" && item.bowler ? state.playerStats[item.bowler] : null;
+
+      if (type === "WD" || type === "NB") {
+        state.live.runs = Math.max(0, state.live.runs - 1);
+        if (bw) bw.runsConceded = Math.max(0, bw.runsConceded - 1);
+      } else if (type === "W") {
+        state.live.wickets = Math.max(0, state.live.wickets - 1);
+        state.live.legalBalls = Math.max(0, state.live.legalBalls - 1);
+        if (st) st.balls = Math.max(0, st.balls - 1);
+        if (bw) { bw.wkts = Math.max(0, bw.wkts - 1); bw.ballsBowled = Math.max(0, bw.ballsBowled - 1); }
+      } else {
+        const r = parseInt(type, 10);
+        state.live.runs = Math.max(0, state.live.runs - r);
+        state.live.legalBalls = Math.max(0, state.live.legalBalls - 1);
+        if (st) {
+          st.runs = Math.max(0, st.runs - r);
+          st.balls = Math.max(0, st.balls - 1);
+          if (r === 4) st.fours = Math.max(0, st.fours - 1);
+          if (r === 6) st.sixes = Math.max(0, st.sixes - 1);
+        }
+        if (bw) {
+          bw.runsConceded = Math.max(0, bw.runsConceded - r);
+          bw.ballsBowled = Math.max(0, bw.ballsBowled - 1);
+        }
+      }
       pushData();
     }
+
     function resetInnings() {
-      if (!confirm("Innings score-ai 0/0 nu reset pannalama?")) return;
+      if (!confirm("Innings score-ai 0/0 nu reset pannalama? (Player tournament stats safe-ah irukkum)")) return;
       state.live.runs = 0; state.live.wickets = 0; state.live.legalBalls = 0; state.live.history = [];
       pushData();
     }
 
-    // Results (Points & NRR)
     function addResult() {
       const teamA = document.getElementById("resTeamA").value;
       const teamB = document.getElementById("resTeamB").value;
@@ -643,13 +763,8 @@
       pushData();
     }
     function deleteResult(idx) {
-      if (confirm("Indha match result-ai delete pannalama?")) {
-        state.results.splice(idx, 1);
-        pushData();
-      }
+      if (confirm("Indha match result-ai delete pannalama?")) { state.results.splice(idx, 1); pushData(); }
     }
-
-    // Fixtures Actions
     function addFixture() {
       const teamA = document.getElementById("fixTeamA").value.trim();
       const teamB = document.getElementById("fixTeamB").value.trim();
@@ -666,8 +781,6 @@
     function deleteFixture(idx) {
       if (confirm("Indha match-ai delete pannalama?")) { state.fixtures.splice(idx, 1); pushData(); }
     }
-
-    // Teams & Players Actions
     function addTeam() {
       const name = document.getElementById("newTeamName").value.trim();
       if (!name) return alert("Team name enter pannunga!");
