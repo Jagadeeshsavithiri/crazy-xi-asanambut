@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRAZY XI ASANAMBUT | Live Tournament Portal</title>
+  <style>
+    :root {
+      --maroon: #6b0f1a;
+      --maroon-dark: #450910;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --navy: #0f172a;
+      --navy-card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--navy); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      border-bottom: 3px solid var(--gold);
+      padding: 16px 14px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.35rem; color: var(--gold-light); letter-spacing: 0.5px; }
+    header p { font-size: 0.8rem; color: #f1f5f9; opacity: 0.9; margin-top: 2px; }
+    .badge {
+      display: inline-block; background: var(--gold); color: var(--navy);
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-top: 6px;
+    }
+    nav {
+      display: flex; overflow-x: auto; gap: 6px; padding: 10px 10px;
+      background: #020617; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10;
+    }
+    nav button {
+      flex: 0 0 auto; background: var(--navy-card); color: var(--text);
+      border: 1px solid #334155; padding: 8px 14px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    nav button.active {
+      background: var(--gold); color: var(--navy); border-color: var(--gold);
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card {
+      background: var(--navy-card); border: 1px solid #334155;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .card h2 {
+      font-size: 0.95rem; color: var(--gold); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .live-pill {
+      background: var(--red); color: #fff; font-size: 0.65rem; padding: 2px 8px;
+      border-radius: 99px; font-weight: 700; animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .score-big { font-size: 2rem; font-weight: 800; color: #fff; }
+    .score-sub { font-size: 0.85rem; color: var(--gold-light); margin-top: 2px; }
+    .balls { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .ball {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.78rem; font-weight: 700; background: #334155; color: #fff;
+    }
+    .ball.w { background: var(--red); }
+    .ball.four { background: #2563eb; }
+    .ball.six { background: var(--gold); color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: var(--gold); font-weight: 700; }
+    td.num, th.num { text-align: center; }
+    .grid-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .btn {
+      padding: 10px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 0.85rem; background: #334155; color: #fff;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-green { background: var(--green); color: var(--navy); }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; margin-bottom: 8px; font-size: 0.85rem;
+    }
+    .cert-box {
+      background: #fff; color: #111; border: 6px double var(--maroon);
+      border-radius: 10px; padding: 18px; text-align: center; margin-top: 12px;
+    }
+    .cert-box h3 { color: var(--maroon); font-size: 1.15rem; }
+    .cert-seal {
+      display: inline-block; border: 2px solid var(--gold); color: var(--maroon);
+      border-radius: 50%; padding: 10px 14px; font-size: 0.65rem; font-weight: 800; margin-top: 10px;
+    }
+    .status-tag {
+      font-size: 0.65rem; padding: 2px 7px; border-radius: 6px; font-weight: 700;
+      background: #334155; color: #e2e8f0;
+    }
+    .status-tag.done { background: #166534; color: #bbf7d0; }
+    .status-tag.live { background: #991b1b; color: #fecaca; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: none; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CRAZY XI ASANAMBUT</h1>
+    <p>Asanampattu Cricket Club • Vellore - 632107</p>
+    <span class="badge">8TH ANNIVERSARY TOURNAMENT • DEC 25–27, 2026</span>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showTab('live', this)">Live Score</button>
+    <button onclick="showTab('fixtures', this)">Fixtures</button>
+    <button onclick="showTab('points', this)">Points Table</button>
+    <button onclick="showTab('caps', this)">Orange & Purple Cap</button>
+    <button onclick="showTab('certs', this)">Certificates</button>
+    <button onclick="showTab('admin', this)">Admin Panel</button>
+  </nav>
+
+  <main>
+    <!-- LIVE SCORE -->
+    <section id="tab-live" class="tab active">
+      <div class="card">
+        <h2><span id="live-match-title">Match 1: Team A vs Team B</span> <span class="live-pill">LIVE</span></h2>
+        <div class="score-big" id="live-score">0 / 0</div>
+        <div class="score-sub" id="live-overs">Overs: 0.0 • CRR: 0.00</div>
+        <div class="balls" id="live-balls"></div>
+      </div>
+      <div class="card">
+        <h2>Current Players</h2>
+        <table>
+          <thead><tr><th>Batsman</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th></tr></thead>
+          <tbody id="live-batsman-row"></tbody>
+        </table>
+        <table style="margin-top:10px;">
+          <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">R</th><th class="num">W</th></tr></thead>
+          <tbody id="live-bowler-row"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FIXTURES -->
+    <section id="tab-fixtures" class="tab">
+      <div class="card">
+        <h2>Match Schedule (Dec 25–27, 2026)</h2>
+        <div id="fixtures-list"></div>
+      </div>
+    </section>
+
+    <!-- POINTS TABLE -->
+    <section id="tab-points" class="tab">
+      <div class="card">
+        <h2>Points Table (Auto-Updated)</h2>
+        <table>
+          <thead><tr><th>Team</th><th class="num">M</th><th class="num">W</th><th class="num">L</th><th class="num">Pts</th></tr></thead>
+          <tbody id="points-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORANGE & PURPLE CAP -->
+    <section id="tab-caps" class="tab">
+      <div class="card">
+        <h2>Orange Cap (Highest Run Getter)</h2>
+        <table>
+          <thead><tr><th>Player</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th></tr></thead>
+          <tbody id="orange-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Purple Cap (Highest Wicket Taker)</h2>
+        <table>
+          <thead><tr><th>Bowler</th><th class="num">W</th><th class="num">O</th><th class="num">R</th></tr></thead>
+          <tbody id="purple-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="tab-certs" class="tab">
+      <div class="card no-print">
+        <h2>Verify & Download Certificate</h2>
+        <input id="cert-input" placeholder="Enter Certificate No (e.g. CXIA/2026/001)" />
+        <button class="btn btn-gold" style="width:100%;" onclick="verifyCert()">Verify Certificate</button>
+      </div>
+      <div id="cert-result"></div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="tab-admin" class="tab">
+      <div class="card" id="admin-login">
+        <h2>Admin Login</h2>
+        <input id="admin-pin" type="password" placeholder="Enter Admin PIN" />
+        <button class="btn btn-gold" style="width:100%;" onclick="loginAdmin()">Unlock Admin Panel</button>
+      </div>
+
+      <div id="admin-controls" style="display:none;">
+        <div class="card">
+          <h2>Live Scorer (Auto-Updates Caps)</h2>
+          <input id="inp-batsman" placeholder="Striker Batsman Name" value="Ravi" />
+          <input id="inp-bowler" placeholder="Current Bowler Name" value="Karthik" />
+          <div class="grid-btns">
+            <button class="btn" onclick="addBall(0)">0</button>
+            <button class="btn" onclick="addBall(1)">1</button>
+            <button class="btn" onclick="addBall(2)">2</button>
+            <button class="btn" onclick="addBall(3)">3</button>
+            <button class="btn btn-gold" onclick="addBall(4)">4</button>
+            <button class="btn btn-gold" onclick="addBall(6)">6</button>
+            <button class="btn btn-red" onclick="addBall('W')">W</button>
+            <button class="btn" onclick="addBall('WD')">WD</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn" style="flex:1;" onclick="resetLive()">Reset Match</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Complete Match (Auto-Update Points)</h2>
+          <select id="win-team"></select>
+          <select id="lose-team"></select>
+          <button class="btn btn-green" style="width:100%;" onclick="completeMatch()">Save Match Result</button>
+        </div>
+
+        <div class="card">
+          <h2>Add Fixture</h2>
+          <input id="fix-title" placeholder="e.g. Team C vs Team D" />
+          <input id="fix-time" placeholder="e.g. Dec 25, 2:00 PM" />
+          <button class="btn btn-gold" style="width:100%;" onclick="addFixture()">Add Match</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_PIN = 'CXIA2026';
+    const DEFAULT_STATE = {
+      live: { title: 'Match 1: Asanampattu Stars vs Vellore Warriors', runs: 0, wickets: 0, balls: 0, lastBalls: [], batsman: 'Ravi', bowler: 'Karthik' },
+      teams: [
+        { name: 'Asanampattu Stars', m: 0, w: 0, l: 0, pts: 0 },
+        { name: 'Vellore Warriors', m: 0, w: 0, l: 0, pts: 0 },
+        { name: 'Anaicut Strikers', m: 0, w: 0, l: 0, pts: 0 },
+        { name: 'Odugathur XI', m: 0, w: 0, l: 0, pts: 0 }
+      ],
+      fixtures: [
+        { title: 'Asanampattu Stars vs Vellore Warriors', time: 'Dec 25, 2026 • 10:00 AM', status: 'LIVE' },
+        { title: 'Anaicut Strikers vs Odugathur XI', time: 'Dec 25, 2026 • 2:00 PM', status: 'UPCOMING' }
+      ],
+      batsmen: {},
+      bowlers: {},
+      certs: {
+        'CXIA/2026/001': { prize: 'First Prize (Champions)', team: 'Tournament Winning Team', date: '27 Dec 2026' },
+        'CXIA/2026/002': { prize: 'Second Prize (Runners-Up)', team: 'Runners-Up Team', date: '27 Dec 2026' },
+        'CXIA/2026/003': { prize: 'Third Prize', team: 'Third Place Team', date: '27 Dec 2026' },
+        'CXIA/2026/004': { prize: 'Fourth Prize', team: 'Fourth Place Team', date: '27 Dec 2026' }
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem('cxia_state') || 'null') || DEFAULT_STATE;
+    function save() { localStorage.setItem('cxia_state', JSON.stringify(state)); render(); }
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function loginAdmin() {
+      if (document.getElementById('admin-pin').value.trim() === ADMIN_PIN) {
+        document.getElementById('admin-login').style.display = 'none';
+        document.getElementById('admin-controls').style.display = 'block';
+      } else {
+        alert('Wrong PIN!');
+      }
+    }
+
+    function addBall(val) {
+      const bat = document.getElementById('inp-batsman').value.trim() || 'Batsman';
+      const bowl = document.getElementById('inp-bowler').value.trim() || 'Bowler';
+      state.live.batsman = bat;
+      state.live.bowler = bowl;
+      if (!state.batsmen[bat]) state.batsmen[bat] = { r: 0, b: 0, f: 0, s: 0 };
+      if (!state.bowlers[bowl]) state.bowlers[bowl] = { w: 0, balls: 0, r: 0 };
+
+      if (val === 'WD') {
+        state.live.runs += 1;
+        state.bowlers[bowl].r += 1;
+      } else if (val === 'W') {
+        state.live.wickets += 1;
+        state.live.balls += 1;
+        state.batsmen[bat].b += 1;
+        state.bowlers[bowl].w += 1;
+        state.bowlers[bowl].balls += 1;
+      } else {
+        state.live.runs += val;
+        state.live.balls += 1;
+        state.batsmen[bat].r += val;
+        state.batsmen[bat].b += 1;
+        if (val === 4) state.batsmen[bat].f += 1;
+        if (val === 6) state.batsmen[bat].s += 1;
+        state.bowlers[bowl].r += val;
+        state.bowlers[bowl].balls += 1;
+      }
+      state.live.lastBalls.push(val);
+      if (state.live.lastBalls.length > 6) state.live.lastBalls.shift();
+      save();
+    }
+
+    function resetLive() {
+      state.live.runs = 0; state.live.wickets = 0; state.live.balls = 0; state.live.lastBalls = [];
+      save();
+    }
+
+    function completeMatch() {
+      const wName = document.getElementById('win-team').value;
+      const lName = document.getElementById('lose-team').value;
+      if (wName === lName) return alert('Select two different teams');
+      const wt = state.teams.find(t => t.name === wName);
+      const lt = state.teams.find(t => t.name === lName);
+      if (wt) { wt.m += 1; wt.w += 1; wt.pts += 2; }
+      if (lt) { lt.m += 1; lt.l += 1; }
+      save();
+      alert('Points Table updated!');
+    }
+
+    function addFixture() {
+      const title = document.getElementById('fix-title').value.trim();
+      const time = document.getElementById('fix-time').value.trim();
+      if (!title) return;
+      state.fixtures.push({ title, time: time || 'TBD', status: 'UPCOMING' });
+      document.getElementById('fix-title').value = '';
+      document.getElementById('fix-time').value = '';
+      save();
+    }
+
+    function verifyCert() {
+      const code = document.getElementById('cert-input').value.trim().toUpperCase();
+      const res = document.getElementById('cert-result');
+      const c = state.certs[code];
+      if (!c) {
+        res.innerHTML = `<div class="card" style="color:#fca5a5;">Certificate not found. Check number (e.g. CXIA/2026/001).</div>`;
+        return;
+      }
+      res.innerHTML = `
+        <div class="cert-box">
+          <h3>CRAZY XI ASANAMBUT</h3>
+          <p style="font-size:0.8rem;">Asanampattu Cricket Club • Vellore - 632107</p>
+          <hr style="margin:10px 0; border:1px solid #d4af37;">
+          <p style="font-weight:700; color:#6b0f1a;">OFFICIAL AWARD LETTER</p>
+          <p style="margin:10px 0; font-size:0.9rem;">Certificate No: <strong>${code}</strong></p>
+          <p style="font-size:0.9rem;">Awarded for winning <strong>${c.prize}</strong></p>
+          <p style="margin-top:6px; font-size:0.85rem;">Team: ${c.team} • Date: ${c.date}</p>
+          <div class="cert-seal">OFFICIAL SEAL<br>CXIA</div>
+          <div class="no-print" style="margin-top:12px;">
+            <button class="btn btn-gold" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>`;
+    }
+
+    function fmtOvers(b) { return `${Math.floor(b / 6)}.${b % 6}`; }
+
+    function render() {
+      const overs = fmtOvers(state.live.balls);
+      const crr = state.live.balls ? ((state.live.runs / state.live.balls) * 6).toFixed(2) : '0.00';
+      document.getElementById('live-match-title').textContent = state.live.title;
+      document.getElementById('live-score').textContent = `${state.live.runs} / ${state.live.wickets}`;
+      document.getElementById('live-overs').textContent = `Overs: ${overs} • CRR: ${crr}`;
+      document.getElementById('live-balls').innerHTML = state.live.lastBalls.map(x => {
+        const cls = x === 'W' ? 'w' : x === 4 ? 'four' : x === 6 ? 'six' : '';
+        return `<span class="ball ${cls}">${x}</span>`;
+      }).join('');
+
+      const cb = state.batsmen[state.live.batsman] || { r: 0, b: 0, f: 0, s: 0 };
+      document.getElementById('live-batsman-row').innerHTML = `<tr><td>${state.live.batsman}*</td><td class="num">${cb.r}</td><td class="num">${cb.b}</td><td class="num">${cb.f}</td><td class="num">${cb.s}</td></tr>`;
+      const bw = state.bowlers[state.live.bowler] || { w: 0, balls: 0, r: 0 };
+      document.getElementById('live-bowler-row').innerHTML = `<tr><td>${state.live.bowler}</td><td class="num">${fmtOvers(bw.balls)}</td><td class="num">${bw.r}</td><td class="num">${bw.w}</td></tr>`;
+
+      document.getElementById('fixtures-list').innerHTML = state.fixtures.map(f =>
+        `<div style="padding:8px 0; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${f.title}</strong><div style="font-size:0.75rem; color:#94a3b8;">${f.time}</div></div>
+          <span class="status-tag ${f.status === 'LIVE' ? 'live' : f.status === 'COMPLETED' ? 'done' : ''}">${f.status}</span>
+        </div>`
+      ).join('');
+
+      const sortedTeams = [...state.teams].sort((a, b) => b.pts - a.pts || b.w - a.w);
+      document.getElementById('points-body').innerHTML = sortedTeams.map(t =>
+        `<tr><td>${t.name}</td><td class="num">${t.m}</td><td class="num">${t.w}</td><td class="num">${t.l}</td><td class="num"><strong>${t.pts}</strong></td></tr>`
+      ).join('');
+
+      const batsArr = Object.entries(state.batsmen).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.r - a.r);
+      document.getElementById('orange-body').innerHTML = batsArr.length ? batsArr.map(p =>
+        `<tr><td>${p.name}</td><td class="num"><strong>${p.r}</strong></td><td class="num">${p.b}</td><td class="num">${p.f}</td><td class="num">${p.s}</td></tr>`
+      ).join('') : '<tr><td colspan="5" style="color:#94a3b8;">No balls bowled yet</td></tr>';
+
+      const bowlArr = Object.entries(state.bowlers).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.w - a.w || a.r - b.r);
+      document.getElementById('purple-body').innerHTML = bowlArr.length ? bowlArr.map(p =>
+        `<tr><td>${p.name}</td><td class="num"><strong>${p.w}</strong></td><td class="num">${fmtOvers(p.balls)}</td><td class="num">${p.r}</td></tr>`
+      ).join('') : '<tr><td colspan="4" style="color:#94a3b8;">No wickets yet</td></tr>';
+
+      const opts = state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+      document.getElementById('win-team').innerHTML = opts;
+      document.getElementById('lose-team').innerHTML = opts;
+    }
+
+    render();
+  </script>
+</body>
+</html>
