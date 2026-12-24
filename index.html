@@ -246,7 +246,7 @@
       </div>
     </div>
 
-       <!-- POINTS TABLE (GROUP A & B SEPARATE) -->
+    <!-- POINTS TABLE (GROUP A & B SEPARATE) -->
     <div id="tab-points" class="tab-section">
       <div class="card">
         <h2>🏆 Group A — Points Table (Top 2 → Semi-Final)</h2>
@@ -731,9 +731,22 @@
       document.getElementById("orangeTableBody").innerHTML = bats.map((p,i)=>`<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--orange);font-weight:900;">${p.runs}</td><td>${p.balls}</td><td>${p.fours}</td><td>${p.sixes}</td><td>${p.balls>0?((p.runs/p.balls)*100).toFixed(1):"0.0"}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No batting stats yet.</td></tr>`;
       document.getElementById("purpleTableBody").innerHTML = bowls.map((p,i)=>`<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--purple);font-weight:900;">${p.wkts}</td><td>${fmtOv(p.ballsBowled)}</td><td>${p.runsConceded}</td><td>${p.ballsBowled>0?(p.runsConceded/(p.ballsBowled/6)).toFixed(2):"0.00"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>`;
 
-      // Points & Results (Combined 10-team table)
+      // Points & Results (Separate Group A & B Tables)
       const pt = calcPoints();
-      document.getElementById("pointsTableBody").innerHTML = pt.map((t,i)=>`<tr class="${i<4?'qualify-row':''}"><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${gBadge(t.group)}</td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${t.nrr>0?'nrr-pos':(t.nrr<0?'nrr-neg':'')}">${(t.nrr>=0?"+":"")+t.nrr.toFixed(3)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No teams added yet.</td></tr>`;
+      const renderGroupRows = (list) => list.map((t, i) => `
+        <tr class="${i < 2 ? 'qualify-row' : ''}">
+          <td>${i + 1}</td>
+          <td class="team-col"><strong>${t.name}</strong></td>
+          <td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td>
+          <td class="pts-col">${t.pts}</td>
+          <td class="${t.nrr > 0 ? 'nrr-pos' : (t.nrr < 0 ? 'nrr-neg' : '')}">${(t.nrr >= 0 ? "+" : "") + t.nrr.toFixed(3)}</td>
+        </tr>`).join("") || `<tr><td colspan="8" class="muted">No teams in this group.</td></tr>`;
+
+      const ptA = pt.filter(t => (t.group || "A") === "A");
+      const ptB = pt.filter(t => (t.group || "A") === "B");
+      document.getElementById("pointsTableBodyA").innerHTML = renderGroupRows(ptA);
+      document.getElementById("pointsTableBodyB").innerHTML = renderGroupRows(ptB);
+
       document.getElementById("publicResultsList").innerHTML = state.results.map(r=>`<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA}/${r.oversA})</strong><strong>${r.teamB} (${r.runsB}/${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.runsA>r.runsB?r.teamA+" won":(r.runsB>r.runsA?r.teamB+" won":"Tie")}</div></div>`).join("") || `<p class="muted">No results yet.</p>`;
 
       // Fixtures (Filtered public view + full editable admin view)
