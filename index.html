@@ -118,6 +118,18 @@
     .role-WK { background: #38bdf8; color: #000; }
     .role-AR { background: var(--green); color: #000; }
 
+    .grp-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .grp-A { background: rgba(59,130,246,0.22); color: #93c5fd; border: 1px solid #3b82f6; }
+    .grp-B { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
+    .grp-KO { background: rgba(245,197,66,0.2); color: var(--gold); border: 1px solid var(--gold); }
+
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--navy); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 7px 5px; text-align: center; border-bottom: 1px solid var(--border); }
@@ -126,6 +138,7 @@
     .nrr-pos { color: var(--green); font-weight: 700; }
     .nrr-neg { color: var(--red); font-weight: 700; }
     .pts-col { color: var(--gold); font-weight: 900; }
+    .qualify-row { background: rgba(34,197,94,0.08); }
 
     input, select {
       width: 100%; padding: 8px 9px; border-radius: 8px;
@@ -142,6 +155,7 @@
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-cyan { background: var(--cyan); color: #000; }
     .btn-purple { background: var(--purple); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
 
     .scorer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .scorer-grid button { padding: 13px 4px; font-size: 15px; font-weight: 900; border-radius: 9px; border: none; cursor: pointer; }
@@ -232,12 +246,12 @@
       </div>
     </div>
 
-    <!-- POINTS TABLE -->
+    <!-- POINTS TABLE (SAME FOR ALL 10 TEAMS) -->
     <div id="tab-points" class="tab-section">
       <div class="card">
-        <h2>🏆 Points Table (Auto NRR)</h2>
+        <h2>🏆 Points Table (Same for Group A & B • Auto NRR)</h2>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th class="team-col">Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>NRR</th></tr></thead>
+          <thead><tr><th>#</th><th class="team-col">Team</th><th>Grp</th><th>M</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>NRR</th></tr></thead>
           <tbody id="pointsTableBody"></tbody>
         </table></div>
       </div>
@@ -251,6 +265,12 @@
     <div id="tab-fixtures" class="tab-section">
       <div class="card">
         <h2>📅 Match Schedule</h2>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="setFixFilter('ALL', this)">All</button>
+          <button class="filter-btn" onclick="setFixFilter('A', this)">Group A</button>
+          <button class="filter-btn" onclick="setFixFilter('B', this)">Group B</button>
+          <button class="filter-btn" onclick="setFixFilter('KO', this)">Semi / Final</button>
+        </div>
         <div id="publicFixturesList"></div>
       </div>
     </div>
@@ -258,7 +278,12 @@
     <!-- TEAMS -->
     <div id="tab-teams" class="tab-section">
       <div class="card">
-        <h2>🏏 Teams & Squads</h2>
+        <h2>🏏 Teams & Squads (Group A & B)</h2>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="setTeamFilter('ALL', this)">All Teams</button>
+          <button class="filter-btn" onclick="setTeamFilter('A', this)">Group A</button>
+          <button class="filter-btn" onclick="setTeamFilter('B', this)">Group B</button>
+        </div>
         <div id="publicTeamsList"></div>
       </div>
     </div>
@@ -332,31 +357,54 @@
           </div>
         </div>
 
-        <!-- 3. FIXTURES -->
+        <!-- 3. FULL EDITABLE FIXTURES -->
         <div class="card">
-          <h3>📅 3. Fix Match Schedule</h3>
+          <h3 id="fixFormTitle">📅 3. Add / Edit Match Schedule</h3>
+          <input type="hidden" id="editFixIdx" value="-1" />
           <div class="row">
             <input type="text" id="fixTeamA" placeholder="Team A" />
             <input type="text" id="fixTeamB" placeholder="Team B" />
           </div>
           <div class="row">
+            <select id="fixGroup">
+              <option value="A">Group A</option>
+              <option value="B">Group B</option>
+              <option value="KO">Knockout (SF / Final)</option>
+            </select>
             <select id="fixStage">
               <option value="League">League</option>
               <option value="Quarter Final">Quarter Final</option>
               <option value="Semi Final">Semi Final</option>
               <option value="Final">Final</option>
             </select>
-            <input type="text" id="fixTime" placeholder="Date / Time" />
-            <button class="btn btn-gold" onclick="addFixture()">+ Fix Match</button>
           </div>
-          <div id="adminFixturesList"></div>
+          <div class="row">
+            <input type="text" id="fixTime" placeholder="Date / Time (e.g. Fri 25 Dec, 9:00 AM)" />
+            <select id="fixStatus">
+              <option value="UPCOMING">UPCOMING</option>
+              <option value="LIVE">LIVE</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn btn-gold" id="fixSaveBtn" onclick="saveFixture()">+ Fix Match</button>
+            <button class="btn" id="fixCancelBtn" style="display:none;background:#475569;color:#fff;" onclick="cancelEditFixture()">Cancel</button>
+          </div>
+          <div id="adminFixturesList" style="margin-top:8px;"></div>
         </div>
 
-        <!-- 4. TEAMS & PLAYERS (C / VC / WK / AR) -->
+        <!-- 4. TEAMS, GROUPS & PLAYERS (C / VC / WK / AR) -->
         <div class="card">
-          <h3>🏏 4. Add Teams & Players (C / VC / WK / AR)</h3>
+          <h3>🏏 4. Teams, Groups & Players</h3>
+          <div class="row">
+            <button class="btn btn-cyan" onclick="loadDefault10Teams()">⚡ Load 10 Default Teams & Fixtures</button>
+          </div>
           <div class="row">
             <input type="text" id="newTeamName" placeholder="Team Name" />
+            <select id="newTeamGroup" style="max-width:120px;">
+              <option value="A">Group A</option>
+              <option value="B">Group B</option>
+            </select>
             <button class="btn btn-gold" onclick="addTeam()">+ Add Team</button>
           </div>
           <div id="adminTeamsList"></div>
@@ -375,7 +423,7 @@
     </div>
   </div>
 
-  <!-- WICKET MODAL (NEXT BATSMAN) -->
+  <!-- WICKET MODAL -->
   <div class="modal-backdrop" id="wicketModal">
     <div class="modal-box">
       <h3 style="color:var(--red);margin-bottom:8px;">☝️ Wicket Details</h3>
@@ -402,7 +450,7 @@
     </div>
   </div>
 
-  <!-- NEXT BOWLER MODAL (AUTO TRIGGER ON OVER COMPLETE) -->
+  <!-- NEXT BOWLER MODAL -->
   <div class="modal-backdrop" id="nextBowlerModal">
     <div class="modal-box">
       <h3 style="color:var(--gold);margin-bottom:8px;">🎯 Over Complete! Select Next Bowler</h3>
@@ -416,7 +464,7 @@
     </div>
   </div>
 
-  <!-- EXTRA MODAL (+0 to +6) -->
+  <!-- EXTRA MODAL -->
   <div class="modal-backdrop" id="extraModal">
     <div class="modal-box">
       <h3 style="color:var(--purple);margin-bottom:8px;" id="extraModalTitle">Extra Runs</h3>
@@ -439,6 +487,9 @@
   <script>
     const ADMIN_PIN = "CXIA2026";
     let pendingExtraType = "WD";
+    let fixFilter = "ALL";
+    let teamFilter = "ALL";
+
     firebase.initializeApp({ databaseURL: "https://crazy-xi-asanambut-default-rtdb.firebaseio.com/" });
     const db = firebase.database();
 
@@ -487,6 +538,20 @@
       btn.classList.add("active");
     }
 
+    function setFixFilter(val, btn) {
+      fixFilter = val;
+      btn.parentElement.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function setTeamFilter(val, btn) {
+      teamFilter = val;
+      btn.parentElement.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
     function unlockAdmin() {
       if (document.getElementById("adminPinInput").value.trim() === ADMIN_PIN) {
         document.getElementById("adminLockCard").style.display = "none";
@@ -500,6 +565,11 @@
     function pName(p) { return typeof p === "object" ? p.name : p; }
     function pRole(p) { return typeof p === "object" ? (p.role || "") : ""; }
     function rBadge(r) { return r ? `<span class="role-tag role-${r}">${r}</span>` : ""; }
+    function gBadge(g) {
+      const grp = g || "A";
+      const lbl = grp === "KO" ? "KO" : "Grp " + grp;
+      return `<span class="grp-tag grp-${grp}">${lbl}</span>`;
+    }
 
     function ensureTP(n) {
       if (!n) return null;
@@ -533,10 +603,10 @@
 
     function calcPoints() {
       const s = {};
-      state.teams.forEach(t => s[t.name] = { name:t.name, m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 });
+      state.teams.forEach(t => s[t.name] = { name:t.name, group:t.group||"A", m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 });
       state.results.forEach(r => {
-        if (!s[r.teamA]) s[r.teamA] = { name:r.teamA, m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
-        if (!s[r.teamB]) s[r.teamB] = { name:r.teamB, m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
+        if (!s[r.teamA]) s[r.teamA] = { name:r.teamA, group:"A", m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
+        if (!s[r.teamB]) s[r.teamB] = { name:r.teamB, group:"A", m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
         const A = s[r.teamA], B = s[r.teamB];
         const oA = ovDec(r.oversA), oB = ovDec(r.oversB);
         A.m++; B.m++; A.rf+=r.runsA; A.of+=oA; A.ra+=r.runsB; A.oa+=oB; B.rf+=r.runsB; B.of+=oB; B.ra+=r.runsA; B.oa+=oA;
@@ -621,12 +691,11 @@
       document.getElementById("adminScorePreview").textContent = `${l.runs}/${l.wickets}`;
       document.getElementById("adminOversPreview").textContent = `(${ov} / ${l.totalOvers||6} ov)`;
 
-      // Lock scoring buttons when match ended
       document.querySelectorAll("#scorerGrid button").forEach(btn => {
         if (btn.textContent !== "UNDO") btn.disabled = !!l.matchEnded;
       });
 
-      const tOpts = `<option value="">-- Team --</option>` + state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+      const tOpts = `<option value="">-- Team --</option>` + state.teams.map(t => `<option value="${t.name}">${t.name} (Grp ${t.group||'A'})</option>`).join("");
       ["setupTeamA","setupTeamB","tossWinnerSelect"].forEach(id => {
         const el = document.getElementById(id), v = el.value; el.innerHTML = tOpts; if (v) el.value = v;
       });
@@ -655,19 +724,39 @@
       document.getElementById("orangeTableBody").innerHTML = bats.map((p,i)=>`<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--orange);font-weight:900;">${p.runs}</td><td>${p.balls}</td><td>${p.fours}</td><td>${p.sixes}</td><td>${p.balls>0?((p.runs/p.balls)*100).toFixed(1):"0.0"}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No batting stats yet.</td></tr>`;
       document.getElementById("purpleTableBody").innerHTML = bowls.map((p,i)=>`<tr><td>${i+1}</td><td class="team-col"><strong>${p.name}</strong></td><td style="color:var(--purple);font-weight:900;">${p.wkts}</td><td>${fmtOv(p.ballsBowled)}</td><td>${p.runsConceded}</td><td>${p.ballsBowled>0?(p.runsConceded/(p.ballsBowled/6)).toFixed(2):"0.00"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No bowling stats yet.</td></tr>`;
 
-      // Points & Results
+      // Points & Results (Combined 10-team table)
       const pt = calcPoints();
-      document.getElementById("pointsTableBody").innerHTML = pt.map((t,i)=>`<tr><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${t.nrr>0?'nrr-pos':(t.nrr<0?'nrr-neg':'')}">${(t.nrr>=0?"+":"")+t.nrr.toFixed(3)}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No teams added yet.</td></tr>`;
+      document.getElementById("pointsTableBody").innerHTML = pt.map((t,i)=>`<tr class="${i<4?'qualify-row':''}"><td>${i+1}</td><td class="team-col"><strong>${t.name}</strong></td><td>${gBadge(t.group)}</td><td>${t.m}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td class="pts-col">${t.pts}</td><td class="${t.nrr>0?'nrr-pos':(t.nrr<0?'nrr-neg':'')}">${(t.nrr>=0?"+":"")+t.nrr.toFixed(3)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No teams added yet.</td></tr>`;
       document.getElementById("publicResultsList").innerHTML = state.results.map(r=>`<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA}/${r.oversA})</strong><strong>${r.teamB} (${r.runsB}/${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.runsA>r.runsB?r.teamA+" won":(r.runsB>r.runsA?r.teamB+" won":"Tie")}</div></div>`).join("") || `<p class="muted">No results yet.</p>`;
 
-      // Fixtures
-      document.getElementById("publicFixturesList").innerHTML = state.fixtures.map(f=>`<div class="list-item"><div class="flex-between"><strong>${f.teamA} vs ${f.teamB}</strong><span class="status-badge status-${f.status}">${f.status}</span></div><div class="muted">${f.stage} • ${f.time||"TBA"}</div></div>`).join("") || `<p class="muted">No fixtures added yet.</p>`;
-      document.getElementById("adminFixturesList").innerHTML = state.fixtures.map((f,i)=>`<div class="list-item flex-between"><div><strong>${f.teamA} vs ${f.teamB}</strong><div class="muted">${f.stage} • ${f.time||"TBA"}</div></div><button class="btn btn-red" style="padding:3px 7px;" onclick="deleteFixture(${i})">×</button></div>`).join("");
+      // Fixtures (Filtered public view + full editable admin view)
+      const pubFix = state.fixtures.filter(f => fixFilter === "ALL" || (f.group || "A") === fixFilter);
+      document.getElementById("publicFixturesList").innerHTML = pubFix.map(f=>`<div class="list-item"><div class="flex-between"><strong>${f.teamA} vs ${f.teamB}</strong><span class="status-badge status-${f.status}">${f.status}</span></div><div class="muted" style="margin-top:4px;">${gBadge(f.group)} • ${f.stage} • ${f.time||"TBA"}</div></div>`).join("") || `<p class="muted">No fixtures added yet.</p>`;
 
-      // Teams
-      document.getElementById("publicTeamsList").innerHTML = state.teams.map(t=>`<div class="list-item"><strong style="color:var(--gold);">${t.name} (${(t.players||[]).length})</strong><div class="muted" style="margin-top:5px;line-height:1.7;">${(t.players||[]).map((p,i)=>`${i+1}. ${pName(p)}${rBadge(pRole(p))}`).join(" • ")||"No players yet"}</div></div>`).join("") || `<p class="muted">No teams added yet.</p>`;
+      document.getElementById("adminFixturesList").innerHTML = state.fixtures.map((f,i)=>`<div class="list-item flex-between">
+        <div>
+          <strong>${f.teamA} vs ${f.teamB}</strong> ${gBadge(f.group)}
+          <div class="muted" style="margin-top:2px;">${f.stage} • ${f.time||"TBA"} • <span class="status-badge status-${f.status}">${f.status}</span></div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="btn btn-cyan btn-sm" onclick="editFixture(${i})">Edit</button>
+          <button class="btn btn-purple btn-sm" onclick="cycleFixtureStatus(${i})">Sts</button>
+          <button class="btn btn-red btn-sm" onclick="deleteFixture(${i})">×</button>
+        </div>
+      </div>`).join("") || `<p class="muted">No fixtures added yet.</p>`;
+
+      // Teams (Filtered public view + Group Swap in admin)
+      const pubTeams = state.teams.filter(t => teamFilter === "ALL" || (t.group || "A") === teamFilter);
+      document.getElementById("publicTeamsList").innerHTML = pubTeams.map(t=>`<div class="list-item"><div class="flex-between"><strong style="color:var(--gold);">${t.name} (${(t.players||[]).length})</strong>${gBadge(t.group)}</div><div class="muted" style="margin-top:5px;line-height:1.7;">${(t.players||[]).map((p,i)=>`${i+1}. ${pName(p)}${rBadge(pRole(p))}`).join(" • ")||"No players yet"}</div></div>`).join("") || `<p class="muted">No teams added yet.</p>`;
+
       document.getElementById("adminTeamsList").innerHTML = state.teams.map((t,ti)=>`<div class="list-item">
-        <div class="flex-between" style="margin-bottom:6px;"><strong style="color:var(--gold);">${t.name}</strong><button class="btn btn-red" style="padding:3px 7px;" onclick="deleteTeam(${ti})">Delete</button></div>
+        <div class="flex-between" style="margin-bottom:6px;">
+          <div><strong style="color:var(--gold);">${t.name}</strong> ${gBadge(t.group)}</div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-cyan btn-sm" onclick="swapTeamGroup(${ti})">Swap Grp</button>
+            <button class="btn btn-red btn-sm" onclick="deleteTeam(${ti})">Delete</button>
+          </div>
+        </div>
         <div style="margin-bottom:6px;">${(t.players||[]).map((p,pi)=>`<div class="flex-between" style="font-size:12px;padding:3px 0;border-bottom:1px solid #1e293b;"><span>${pi+1}. ${pName(p)}${rBadge(pRole(p))}</span><span style="color:#ef4444;cursor:pointer;" onclick="deletePlayer(${ti},${pi})">×</span></div>`).join("")}</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <input id="pIn_${ti}" placeholder="Player name" style="flex:2;" />
@@ -681,6 +770,36 @@
           <button class="btn btn-green" onclick="addPlayer(${ti})">+</button>
         </div>
       </div>`).join("");
+    }
+
+    function loadDefault10Teams() {
+      if (state.teams.length > 0 && !confirm("Replace current teams & fixtures with the 10 default Group A & B teams?")) return;
+      state.teams = [
+        { name: "GK Stars", group: "A", players: [] },
+        { name: "Blue Stars", group: "A", players: [] },
+        { name: "AK Stars", group: "A", players: [] },
+        { name: "ABT Rockers", group: "A", players: [] },
+        { name: "CXIA Jr.", group: "A", players: [] },
+        { name: "Young Tiger", group: "B", players: [] },
+        { name: "Kuppampattu Rockers", group: "B", players: [] },
+        { name: "GRP", group: "B", players: [] },
+        { name: "AK Sports", group: "B", players: [] },
+        { name: "Phoenix", group: "B", players: [] }
+      ];
+      state.fixtures = [
+        { teamA: "GK Stars", teamB: "Blue Stars", group: "A", stage: "League", time: "Fri 25 Dec, 9:00 AM", status: "UPCOMING" },
+        { teamA: "AK Stars", teamB: "ABT Rockers", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
+        { teamA: "CXIA Jr.", teamB: "GK Stars", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
+        { teamA: "AK Stars", teamB: "Blue Stars", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
+        { teamA: "CXIA Jr.", teamB: "ABT Rockers", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
+        { teamA: "Young Tiger", teamB: "Kuppampattu Rockers", group: "B", stage: "League", time: "Sat 26 Dec, 9:00 AM", status: "UPCOMING" },
+        { teamA: "GRP", teamB: "AK Sports", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "Phoenix", teamB: "Young Tiger", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "Kuppampattu Rockers", teamB: "GRP", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "AK Sports", teamB: "Phoenix", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" }
+      ];
+      pushData();
+      alert("10 Teams (Group A - 5, Group B - 5) & Fixtures loaded! You can edit anything anytime.");
     }
 
     function startNewMatch() {
@@ -749,12 +868,10 @@
 
     function swapStrike() { const t = state.live.striker; state.live.striker = state.live.nonStriker; state.live.nonStriker = t; pushData(); }
 
-    // AUTO CHECK TARGET, MATCH END, INNINGS BREAK & NEXT BOWLER
     function checkMatchAndOver(prevBalls, currBalls, isLegal) {
       const l = state.live;
       const maxBalls = (l.totalOvers || 6) * 6;
 
-      // 1. 2ND INNINGS: AUTO STOP WHEN TARGET CHASED OR OVERS OVER
       if (l.innings === 2 && l.target > 0) {
         if (l.runs >= l.target) {
           l.matchEnded = true;
@@ -765,18 +882,14 @@
         }
         if (currBalls >= maxBalls) {
           l.matchEnded = true;
-          if (l.runs === l.target - 1) {
-            l.winnerText = "MATCH TIED!";
-          } else {
-            l.winnerText = `${l.bowlingTeam} WON by ${(l.target - 1) - l.runs} runs!`;
-          }
+          if (l.runs === l.target - 1) l.winnerText = "MATCH TIED!";
+          else l.winnerText = `${l.bowlingTeam} WON by ${(l.target - 1) - l.runs} runs!`;
           autoSaveMatchResult();
           alert(`🏆 MATCH OVER! ${l.winnerText}`);
           return true;
         }
       }
 
-      // 2. 1ST INNINGS: AUTO SET TARGET & PROMPT 2ND INNINGS WHEN OVERS COMPLETE
       if (l.innings === 1 && currBalls >= maxBalls) {
         const tgt = l.runs + 1;
         setTimeout(() => {
@@ -787,7 +900,6 @@
         return true;
       }
 
-      // 3. OVER COMPLETE: SWAP STRIKE & OPEN NEXT BOWLER MODAL
       if (isLegal && currBalls > prevBalls && currBalls % 6 === 0 && currBalls < maxBalls) {
         const isM = (l.currentOverBowlerRuns || 0) === 0;
         if (isM && l.bowler) ensureBowl(l.bowler).maidens++;
@@ -796,7 +908,6 @@
         l.lastBowler = l.bowler || "";
         const t = l.striker; l.striker = l.nonStriker; l.nonStriker = t;
 
-        // Open Next Bowler Popup ONLY if admin panel is unlocked
         if (document.getElementById("adminPanel").style.display === "block") {
           setTimeout(() => {
             document.getElementById("nextBowlerSelect").value = "";
@@ -910,18 +1021,72 @@
       state.live.totalOvers = ov; document.getElementById("customOversInput").value = ""; pushData();
     }
 
-    function addFixture() {
-      const teamA = document.getElementById("fixTeamA").value.trim(), teamB = document.getElementById("fixTeamB").value.trim();
+    // FULL EDITABLE FIXTURES
+    function saveFixture() {
+      const teamA = document.getElementById("fixTeamA").value.trim();
+      const teamB = document.getElementById("fixTeamB").value.trim();
       if (!teamA || !teamB) return alert("Team A & B enter pannunga!");
-      state.fixtures.push({ teamA, teamB, stage: document.getElementById("fixStage").value, time: document.getElementById("fixTime").value.trim(), status: "UPCOMING" });
-      document.getElementById("fixTeamA").value = ""; document.getElementById("fixTeamB").value = ""; pushData();
+      const obj = {
+        teamA,
+        teamB,
+        group: document.getElementById("fixGroup").value,
+        stage: document.getElementById("fixStage").value,
+        time: document.getElementById("fixTime").value.trim(),
+        status: document.getElementById("fixStatus").value
+      };
+      const idx = parseInt(document.getElementById("editFixIdx").value, 10);
+      if (idx >= 0 && idx < state.fixtures.length) state.fixtures[idx] = obj;
+      else state.fixtures.push(obj);
+      cancelEditFixture();
+      pushData();
     }
+
+    function editFixture(i) {
+      const f = state.fixtures[i];
+      if (!f) return;
+      document.getElementById("editFixIdx").value = i;
+      document.getElementById("fixTeamA").value = f.teamA;
+      document.getElementById("fixTeamB").value = f.teamB;
+      document.getElementById("fixGroup").value = f.group || "A";
+      document.getElementById("fixStage").value = f.stage || "League";
+      document.getElementById("fixTime").value = f.time || "";
+      document.getElementById("fixStatus").value = f.status || "UPCOMING";
+      document.getElementById("fixFormTitle").textContent = "✏️ Editing Match #" + (i + 1);
+      document.getElementById("fixSaveBtn").textContent = "💾 Update Match";
+      document.getElementById("fixCancelBtn").style.display = "inline-block";
+    }
+
+    function cancelEditFixture() {
+      document.getElementById("editFixIdx").value = -1;
+      document.getElementById("fixTeamA").value = "";
+      document.getElementById("fixTeamB").value = "";
+      document.getElementById("fixTime").value = "";
+      document.getElementById("fixStatus").value = "UPCOMING";
+      document.getElementById("fixFormTitle").textContent = "📅 3. Add / Edit Match Schedule";
+      document.getElementById("fixSaveBtn").textContent = "+ Fix Match";
+      document.getElementById("fixCancelBtn").style.display = "none";
+    }
+
+    function cycleFixtureStatus(i) {
+      const cur = state.fixtures[i].status;
+      state.fixtures[i].status = cur === "UPCOMING" ? "LIVE" : cur === "LIVE" ? "COMPLETED" : "UPCOMING";
+      pushData();
+    }
+
     function deleteFixture(i) { if (confirm("Delete fixture?")) { state.fixtures.splice(i,1); pushData(); } }
 
+    // TEAMS & GROUP CUSTOMIZATION
     function addTeam() {
       const name = document.getElementById("newTeamName").value.trim();
+      const group = document.getElementById("newTeamGroup").value;
       if (!name) return alert("Team name enter pannunga!");
-      state.teams.push({ name, players: [] }); document.getElementById("newTeamName").value = ""; pushData();
+      state.teams.push({ name, group, players: [] });
+      document.getElementById("newTeamName").value = "";
+      pushData();
+    }
+    function swapTeamGroup(i) {
+      state.teams[i].group = (state.teams[i].group || "A") === "A" ? "B" : "A";
+      pushData();
     }
     function deleteTeam(i) { if (confirm("Delete team?")) { state.teams.splice(i,1); pushData(); } }
     function addPlayer(ti) {
