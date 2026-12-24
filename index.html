@@ -329,7 +329,7 @@
 
         <!-- 2. LIVE SCORER -->
         <div class="card">
-          <h3>⚡ 2. IPL Live Scorer</h3>
+          <h3>⚡ 2.  Live Scorer</h3>
           <div class="muted" id="adminMatchHeader" style="color:#fde68a;margin-bottom:6px;font-weight:700;"></div>
           <div class="row">
             <select id="strikerSelect" onchange="saveLivePlayers()"><option value="">-- Striker* --</option></select>
@@ -532,7 +532,7 @@
       } else {
         state = { teams: [], fixtures: [], results: [], playerStats: {}, live: emptyLive() };
       }
-      document.getElementById("syncStatus").textContent = "🟢 IPL Live Sync Active";
+      document.getElementById("syncStatus").textContent = "🟢  Live Sync Active";
       renderAll();
     });
 
