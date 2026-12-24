@@ -329,7 +329,7 @@
 
         <!-- 2. LIVE SCORER -->
         <div class="card">
-          <h3>⚡ 2.  Live Scorer</h3>
+          <h3>⚡ 2. Live Scorer</h3>
           <div class="muted" id="adminMatchHeader" style="color:#fde68a;margin-bottom:6px;font-weight:700;"></div>
           <div class="row">
             <select id="strikerSelect" onchange="saveLivePlayers()"><option value="">-- Striker* --</option></select>
@@ -364,16 +364,20 @@
           </div>
         </div>
 
-        <!-- 3. FULL EDITABLE FIXTURES -->
+        <!-- 3. FULL EDITABLE FIXTURES (AUTO DROPDOWN BY GROUP) -->
         <div class="card">
           <h3 id="fixFormTitle">📅 3. Add / Edit Match Schedule</h3>
           <input type="hidden" id="editFixIdx" value="-1" />
           <div class="row">
-            <input type="text" id="fixTeamA" placeholder="Team A" />
-            <input type="text" id="fixTeamB" placeholder="Team B" />
+            <select id="fixTeamA">
+              <option value="">-- Select Team A --</option>
+            </select>
+            <select id="fixTeamB">
+              <option value="">-- Select Team B --</option>
+            </select>
           </div>
           <div class="row">
-            <select id="fixGroup">
+            <select id="fixGroup" onchange="loadFixTeamsByGroup()">
               <option value="A">Group A</option>
               <option value="B">Group B</option>
               <option value="KO">Knockout (SF / Final)</option>
@@ -532,7 +536,7 @@
       } else {
         state = { teams: [], fixtures: [], results: [], playerStats: {}, live: emptyLive() };
       }
-      document.getElementById("syncStatus").textContent = "🟢  Live Sync Active";
+      document.getElementById("syncStatus").textContent = "🟢 Live Sync Active";
       renderAll();
     });
 
@@ -576,6 +580,33 @@
       const grp = g || "A";
       const lbl = grp === "KO" ? "KO" : "Grp " + grp;
       return `<span class="grp-tag grp-${grp}">${lbl}</span>`;
+    }
+
+    // AUTO LOAD TEAMS IN SECTION 3 DROPDOWNS BASED ON SELECTED GROUP
+    function loadFixTeamsByGroup(keepA = "", keepB = "") {
+      const grpEl = document.getElementById("fixGroup");
+      const teamAEl = document.getElementById("fixTeamA");
+      const teamBEl = document.getElementById("fixTeamB");
+      if (!grpEl || !teamAEl || !teamBEl) return;
+
+      const selectedGroup = grpEl.value;
+      const curA = keepA || teamAEl.value;
+      const curB = keepB || teamBEl.value;
+
+      const filteredTeams = selectedGroup === "KO"
+        ? state.teams
+        : state.teams.filter(t => (t.group || "A") === selectedGroup);
+
+      const optsA = `<option value="">-- Select Team A --</option>` +
+        filteredTeams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+      const optsB = `<option value="">-- Select Team B --</option>` +
+        filteredTeams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+
+      teamAEl.innerHTML = optsA;
+      teamBEl.innerHTML = optsB;
+
+      if (filteredTeams.some(t => t.name === curA)) teamAEl.value = curA;
+      if (filteredTeams.some(t => t.name === curB)) teamBEl.value = curB;
     }
 
     function ensureTP(n) {
@@ -706,6 +737,9 @@
       ["setupTeamA","setupTeamB","tossWinnerSelect"].forEach(id => {
         const el = document.getElementById(id), v = el.value; el.innerHTML = tOpts; if (v) el.value = v;
       });
+
+      // Keep Section 3 dropdowns always synced with Section 4 teams & selected Group
+      loadFixTeamsByGroup();
 
       const bp = teamPlayers(l.battingTeam), bwp = teamPlayers(l.bowlingTeam);
       const bOpts = bp.map(p => `<option value="${pName(p)}">${pName(p)}${pRole(p)?" ("+pRole(p)+")":""}</option>`).join("");
@@ -1045,7 +1079,8 @@
     function saveFixture() {
       const teamA = document.getElementById("fixTeamA").value.trim();
       const teamB = document.getElementById("fixTeamB").value.trim();
-      if (!teamA || !teamB) return alert("Team A & B enter pannunga!");
+      if (!teamA || !teamB) return alert("Team A & Team B select pannunga!");
+      if (teamA === teamB) return alert("Team A & Team B ore team-a irukka koodathu!");
       const obj = {
         teamA,
         teamB,
@@ -1065,9 +1100,8 @@
       const f = state.fixtures[i];
       if (!f) return;
       document.getElementById("editFixIdx").value = i;
-      document.getElementById("fixTeamA").value = f.teamA;
-      document.getElementById("fixTeamB").value = f.teamB;
       document.getElementById("fixGroup").value = f.group || "A";
+      loadFixTeamsByGroup(f.teamA, f.teamB);
       document.getElementById("fixStage").value = f.stage || "League";
       document.getElementById("fixTime").value = f.time || "";
       document.getElementById("fixStatus").value = f.status || "UPCOMING";
