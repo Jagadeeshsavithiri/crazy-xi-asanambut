@@ -196,6 +196,7 @@
     <button onclick="showTab('points', this)">🏆 Points</button>
     <button onclick="showTab('fixtures', this)">📅 Fixtures</button>
     <button onclick="showTab('teams', this)">🏏 Teams</button>
+    <button onclick="showTab('certificate', this)">🏅 Certificate</button>
     <button onclick="showTab('admin', this)">🔐 Admin</button>
   </nav>
 
@@ -292,6 +293,26 @@
           <button class="filter-btn" onclick="setTeamFilter('B', this)">Group B</button>
         </div>
         <div id="publicTeamsList"></div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE DOWNLOAD TAB (ONLY ADMIN-PUBLISHED TEAMS) -->
+    <div id="tab-certificate" class="tab-section">
+      <div class="card">
+        <h2>🏅 Official Tournament Certificates</h2>
+        <div id="certLockedMsg" class="muted" style="padding:14px; background:var(--navy); border-radius:8px; text-align:center;">
+          ⏳ Official certificates will be unlocked and available for download after the Final match.
+        </div>
+        <div id="certUnlockedBox" style="display:none;">
+          <p class="muted" style="margin-bottom:10px;">Select your winning team below to view & download your official award letter:</p>
+          <div id="certWinnerButtons" class="row" style="margin-bottom:12px;"></div>
+          <div style="text-align:center; overflow-x:auto;">
+            <canvas id="certCanvas" width="900" height="1200" style="width:100%; max-width:480px; border-radius:8px; border:1px solid var(--gold); background:#fff;"></canvas>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-gold" onclick="downloadSelectedCertificate()">⬇️ Download Certificate (PNG)</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -421,6 +442,25 @@
           <div id="adminTeamsList"></div>
         </div>
 
+        <!-- 4B. PUBLISH OFFICIAL CERTIFICATES (ADMIN ONLY) -->
+        <div class="card">
+          <h3>🏅 4B. Publish Winner Certificates</h3>
+          <p class="muted" style="margin-bottom:8px;">Select the winning teams after the Final. Only these teams can download certificates in the public tab.</p>
+          <div class="row">
+            <select id="pubCert1"><option value="">-- 1st Prize Team --</option></select>
+            <select id="pubCert2"><option value="">-- 2nd Prize Team --</option></select>
+          </div>
+          <div class="row">
+            <select id="pubCert3"><option value="">-- 3rd Prize Team --</option></select>
+            <select id="pubCert4"><option value="">-- 4th Prize Team --</option></select>
+          </div>
+          <div class="row">
+            <input type="text" id="pubCertDate" value="25 Dec 2026" placeholder="Tournament Date" />
+            <button class="btn btn-green" onclick="publishCertificates()">✅ Publish Certificates</button>
+            <button class="btn btn-red" onclick="clearCertificates()">Lock / Clear</button>
+          </div>
+        </div>
+
         <!-- 5. FRESH RESET -->
         <div class="card" style="border-color:var(--red);">
           <h3 style="color:var(--red);">🗑️ Fresh Reset (Remove Old Test Data)</h3>
@@ -516,6 +556,8 @@
     let fixFilter = "ALL";
     let teamFilter = "ALL";
     let selectedFixIdx = -1;
+    let activeCertTeam = "";
+    let activeCertPrize = "";
 
     firebase.initializeApp({ databaseURL: "https://crazy-xi-asanambut-default-rtdb.firebaseio.com/" });
     const db = firebase.database();
@@ -533,7 +575,7 @@
       };
     }
 
-    let state = { teams: [], fixtures: [], results: [], playerStats: {}, live: emptyLive() };
+    let state = { teams: [], fixtures: [], results: [], playerStats: {}, certificates: null, live: emptyLive() };
 
     db.ref("cxia_data").on("value", (snap) => {
       const d = snap.val();
@@ -542,6 +584,7 @@
         state.fixtures = d.fixtures || [];
         state.results = d.results || [];
         state.playerStats = d.playerStats || {};
+        state.certificates = d.certificates || null;
         state.live = Object.assign(emptyLive(), d.live || {});
         if (!state.live.extras) state.live.extras = { wd:0, nb:0, b:0, lb:0 };
         if (!state.live.batCard) state.live.batCard = {};
@@ -550,7 +593,7 @@
         if (!state.live.oversSummary) state.live.oversSummary = [];
         if (!state.live.history) state.live.history = [];
       } else {
-        state = { teams: [], fixtures: [], results: [], playerStats: {}, live: emptyLive() };
+        state = { teams: [], fixtures: [], results: [], playerStats: {}, certificates: null, live: emptyLive() };
       }
       document.getElementById("syncStatus").textContent = "🟢 Live Sync Active";
       renderAll();
@@ -598,7 +641,6 @@
       return `<span class="grp-tag grp-${grp}">${lbl}</span>`;
     }
 
-    // AUTO LOAD TEAMS IN SECTION 3 DROPDOWNS BASED ON SELECTED GROUP
     function loadFixTeamsByGroup(keepA = "", keepB = "") {
       const grpEl = document.getElementById("fixGroup");
       const teamAEl = document.getElementById("fixTeamA");
@@ -625,7 +667,6 @@
       if (filteredTeams.some(t => t.name === curB)) teamBEl.value = curB;
     }
 
-    // CLICK FIXTURE: ADMIN -> DIRECT LIVE SCORE SETUP | PUBLIC -> SQUAD POPUP
     function openFixtureDetail(idx) {
       const f = state.fixtures[idx];
       if (!f) return;
@@ -908,6 +949,225 @@
           </div>` : `<div class="muted" style="color:var(--green);font-weight:700;text-align:center;">✅ Playing XI Full (11/11 Players)</div>`}
         </div>`;
       }).join("");
+
+      renderCertificateUI();
+    }
+
+    // CERTIFICATE PUBLISH & DOWNLOAD (ADMIN-CONTROLLED)
+    function publishCertificates() {
+      const c1 = document.getElementById("pubCert1").value;
+      const c2 = document.getElementById("pubCert2").value;
+      const c3 = document.getElementById("pubCert3").value;
+      const c4 = document.getElementById("pubCert4").value;
+      const dateStr = document.getElementById("pubCertDate").value.trim() || "25 Dec 2026";
+      const winners = [];
+      if (c1) winners.push({ team: c1, prize: "First Prize" });
+      if (c2) winners.push({ team: c2, prize: "Second Prize" });
+      if (c3) winners.push({ team: c3, prize: "Third Prize" });
+      if (c4) winners.push({ team: c4, prize: "Fourth Prize" });
+      if (!winners.length) return alert("Select at least one winning team!");
+      activeCertTeam = winners[0].team;
+      activeCertPrize = winners[0].prize;
+      state.certificates = { date: dateStr, winners };
+      pushData();
+      alert("✅ Certificates Published! Only selected teams can download now.");
+    }
+
+    function clearCertificates() {
+      if (!confirm("Lock & clear published certificates?")) return;
+      state.certificates = null;
+      activeCertTeam = "";
+      activeCertPrize = "";
+      pushData();
+    }
+
+    function renderCertificateUI() {
+      const tOpts = state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+      ["pubCert1", "pubCert2", "pubCert3", "pubCert4"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const v = el.value;
+        el.innerHTML = `<option value="">-- ${i + 1}${i===0?"st":i===1?"nd":i===2?"rd":"th"} Prize Team --</option>` + tOpts;
+        if (v) el.value = v;
+      });
+
+      const locked = document.getElementById("certLockedMsg");
+      const box = document.getElementById("certUnlockedBox");
+      const btns = document.getElementById("certWinnerButtons");
+      if (!locked || !box || !btns) return;
+
+      if (!state.certificates || !state.certificates.winners || !state.certificates.winners.length) {
+        locked.style.display = "block";
+        box.style.display = "none";
+        return;
+      }
+
+      locked.style.display = "none";
+      box.style.display = "block";
+
+      const list = state.certificates.winners;
+      if (!list.some(w => w.team === activeCertTeam && w.prize === activeCertPrize)) {
+        activeCertTeam = list[0].team;
+        activeCertPrize = list[0].prize;
+      }
+
+      btns.innerHTML = list.map(w => `
+        <button class="btn ${activeCertTeam === w.team && activeCertPrize === w.prize ? 'btn-gold' : 'btn-cyan'}"
+          onclick="selectCertWinner('${w.team.replace(/'/g, "\\'")}', '${w.prize}')">
+          🏆 ${w.prize}: ${w.team}
+        </button>`).join("");
+
+      drawCertificate(activeCertTeam, activeCertPrize, state.certificates.date || "25 Dec 2026");
+    }
+
+    function selectCertWinner(team, prize) {
+      activeCertTeam = team;
+      activeCertPrize = prize;
+      renderCertificateUI();
+    }
+
+    function drawCertificate(team, prize, dateStr) {
+      const canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 900, 1200);
+
+      ctx.strokeStyle = "#7a1019";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, 852, 1152);
+      ctx.strokeStyle = "#c59d3f";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, 828, 1128);
+
+      const finishDraw = (logoImg) => {
+        if (logoImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.08;
+          ctx.drawImage(logoImg, 250, 380, 400, 420);
+          ctx.restore();
+          ctx.drawImage(logoImg, 70, 65, 130, 135);
+        }
+
+        ctx.fillStyle = "#6d0b14";
+        ctx.font = "bold 42px Georgia, serif";
+        ctx.fillText("CRAZY XI ASANAMBUT", 230, 118);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("ASANAMPATTU CRICKET CLUB • VELLORE - 632107", 230, 152);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText("OFFICIAL TOURNAMENT AWARD LETTER", 230, 192);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "16px Arial, sans-serif";
+        ctx.fillText("ESTABLISHED 2026", 230, 218);
+
+        ctx.fillStyle = "#6d0b14";
+        ctx.fillRect(70, 245, 760, 5);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "20px Arial, sans-serif";
+        ctx.fillText("Date: " + dateStr, 70, 310);
+        ctx.fillText("Ref: CXIA/2026/AW", 70, 342);
+
+        ctx.fillText("To,", 70, 405);
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText("The Team Captain & Members, " + team, 70, 438);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 23px Arial, sans-serif";
+        ctx.fillText("Subject: Official Award Letter – " + prize, 70, 505);
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(70, 518, 520, 2);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "21px Arial, sans-serif";
+        const bodyLines = [
+          "Dear Winning Team,",
+          "",
+          "On behalf of the Organizing Committee of CRAZY XI ASANAMBUT,",
+          "we extend our warmest and most heartfelt congratulations to",
+          team + " on securing the " + prize + " in the Annual Tournament.",
+          "",
+          "Your achievement is a true reflection of your dedication,",
+          "hard work, and determination. Every great success begins",
+          "with consistent effort, and your outstanding performance",
+          "has set an inspiring example for everyone.",
+          "",
+          "We are proud to recognize your talent and commitment.",
+          "Keep aiming higher and continue to shine in all your",
+          "future endeavors."
+        ];
+        let y = 575;
+        bodyLines.forEach(line => { ctx.fillText(line, 70, y); y += 30; });
+
+        // Centered Official Stamp above Authorized Signatory
+        ctx.save();
+        ctx.translate(195, 965);
+        ctx.strokeStyle = "#1e3a8a";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#1e3a8a";
+        ctx.textAlign = "center";
+        ctx.font = "bold 11px Arial";
+        ctx.fillText("CRAZY XI", 0, -20);
+        ctx.font = "bold 13px Arial";
+        ctx.fillText("ASANAMBUT", 0, -4);
+        ctx.font = "10px Arial";
+        ctx.fillText("★ OFFICIAL ★", 0, 14);
+        ctx.fillText("VELLORE - 632107", 0, 29);
+        ctx.restore();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(70, 1030, 250, 2);
+        ctx.textAlign = "left";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("Authorized Signatory", 70, 1062);
+        ctx.font = "18px Arial, sans-serif";
+        ctx.fillText("Organizing Committee", 70, 1088);
+        ctx.fillText("CRAZY XI ASANAMBUT", 70, 1114);
+
+        // Silver Official Team Award Seal (Bottom Right)
+        ctx.save();
+        ctx.translate(740, 1040);
+        const grad = ctx.createRadialGradient(-15, -15, 10, 0, 0, 70);
+        grad.addColorStop(0, "#f1f5f9");
+        grad.addColorStop(0.5, "#cbd5e1");
+        grad.addColorStop(1, "#64748b");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#1e293b";
+        ctx.textAlign = "center";
+        ctx.font = "bold 16px Arial";
+        ctx.fillText("OFFICIAL", 0, -10);
+        ctx.fillText("TEAM", 0, 10);
+        ctx.fillText("AWARD", 0, 30);
+        ctx.restore();
+      };
+
+      const logo = new Image();
+      logo.crossOrigin = "anonymous";
+      logo.onload = () => finishDraw(logo);
+      logo.onerror = () => finishDraw(null);
+      logo.src = "file_000000005c8882119a5a5c8d72950d65.png";
+    }
+
+    function downloadSelectedCertificate() {
+      if (!activeCertTeam) return alert("Select a winning team first!");
+      const link = document.createElement("a");
+      link.download = `CXIA_${activeCertTeam.replace(/\s+/g, "_")}_${activeCertPrize.replace(/\s+/g, "_")}.png`;
+      link.href = document.getElementById("certCanvas").toDataURL("image/png");
+      link.click();
     }
 
     function loadDefault10Teams() {
@@ -1159,7 +1419,6 @@
       state.live.totalOvers = ov; document.getElementById("customOversInput").value = ""; pushData();
     }
 
-    // FULL EDITABLE FIXTURES
     function saveFixture() {
       const teamA = document.getElementById("fixTeamA").value.trim();
       const teamB = document.getElementById("fixTeamB").value.trim();
@@ -1213,7 +1472,6 @@
 
     function deleteFixture(i) { if (confirm("Delete fixture?")) { state.fixtures.splice(i,1); pushData(); } }
 
-    // TEAMS & GROUP CUSTOMIZATION (11 PLAYER LIMIT)
     function addTeam() {
       const name = document.getElementById("newTeamName").value.trim();
       const group = document.getElementById("newTeamGroup").value;
@@ -1244,7 +1502,7 @@
     }
     function clearAllDataFresh() {
       if (!confirm("Delete ALL teams, fixtures, stats & scores and start fresh?")) return;
-      state = { teams: [], fixtures: [], results: [], playerStats: {}, live: emptyLive() };
+      state = { teams: [], fixtures: [], results: [], playerStats: {}, certificates: null, live: emptyLive() };
       pushData();
     }
   </script>
