@@ -249,6 +249,18 @@
 
     <!-- POINTS TABLE (GROUP A & B SEPARATE) -->
     <div id="tab-points" class="tab-section">
+      <!-- OFFICIAL COMMITTEE NOTICE (GROUP A) -->
+      <div class="card" style="border:2px solid var(--red); background:linear-gradient(135deg,#2d0c19,#131e36);">
+        <h3 style="color:#fca5a5;">📢 Official Committee Notice — Group A</h3>
+        <p class="muted" style="color:#f8fafc; line-height:1.5; margin-bottom:8px;">
+          <strong>GK Stars</strong> team 2 matches walkout aagiyadhala tournament-la irundhu <strong>DISQUALIFIED (DQ)</strong> seyyappattulladhu.
+          <strong>Blue Stars</strong> team-ku <strong>+2 Points (Walkover Victory, No NRR impact)</strong> add seyyappattulladhu.
+        </p>
+        <img src="gk-disqualified-notice.png" alt="Official Disqualification Notice"
+             style="width:100%; border-radius:8px; border:1px solid var(--gold);"
+             onerror="this.style.display='none';" />
+      </div>
+
       <div class="card">
         <h2>🏆 Group A — Points Table (Top 2 → Semi-Final)</h2>
         <div class="table-wrap"><table>
@@ -345,6 +357,9 @@
           <div class="row">
             <button class="btn btn-gold" onclick="startNewMatch()">🏏 Start Match (1st Inn)</button>
             <button class="btn btn-cyan" onclick="startSecondInnings()">🔄 Start 2nd Inn</button>
+          </div>
+          <div class="row" style="margin-top:4px;">
+            <button class="btn btn-purple" onclick="awardWalkover()">🚶 Award Walkover (Team A +2 Pts, No NRR)</button>
           </div>
         </div>
 
@@ -741,14 +756,34 @@
         if (!s[r.teamA]) s[r.teamA] = { name:r.teamA, group:"A", m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
         if (!s[r.teamB]) s[r.teamB] = { name:r.teamB, group:"A", m:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, oa:0 };
         const A = s[r.teamA], B = s[r.teamB];
-        const oA = ovDec(r.oversA), oB = ovDec(r.oversB);
-        A.m++; B.m++; A.rf+=r.runsA; A.of+=oA; A.ra+=r.runsB; A.oa+=oB; B.rf+=r.runsB; B.of+=oB; B.ra+=r.runsA; B.oa+=oA;
-        if (r.runsA > r.runsB) { A.w++; A.pts+=2; B.l++; }
-        else if (r.runsB > r.runsA) { B.w++; B.pts+=2; A.l++; }
+        A.m++; B.m++;
+        // Walkover matches award +2 pts without affecting NRR
+        if (!r.walkover) {
+          const oA = ovDec(r.oversA), oB = ovDec(r.oversB);
+          A.rf+=r.runsA; A.of+=oA; A.ra+=r.runsB; A.oa+=oB;
+          B.rf+=r.runsB; B.of+=oB; B.ra+=r.runsA; B.oa+=oA;
+        }
+        if (r.winner === r.teamA || r.runsA > r.runsB) { A.w++; A.pts+=2; B.l++; }
+        else if (r.winner === r.teamB || r.runsB > r.runsA) { B.w++; B.pts+=2; A.l++; }
         else { A.t++; B.t++; A.pts+=1; B.pts+=1; }
       });
       return Object.values(s).map(x => { x.nrr = (x.of>0||x.oa>0)?((x.of>0?x.rf/x.of:0)-(x.oa>0?x.ra/x.oa:0)):0; return x; })
         .sort((a,b) => b.pts!==a.pts ? b.pts-a.pts : b.nrr-a.nrr);
+    }
+
+    function awardWalkover() {
+      const winner = document.getElementById("setupTeamA").value;
+      const loser = document.getElementById("setupTeamB").value;
+      if (!winner || !loser || winner === loser) return alert("Team A = Winner, Team B = Walkout team select pannunga!");
+      if (!confirm(`${winner}-ku +2 Points (Walkover, No NRR impact) add pannalama?`)) return;
+      state.results.push({
+        teamA: winner, runsA: 0, oversA: 0,
+        teamB: loser, runsB: 0, oversB: 0,
+        winner: winner,
+        walkover: true
+      });
+      pushData();
+      alert(`✅ Walkover saved! ${winner} +2 Points (NRR unaffected).`);
     }
 
     function scHTML(inn, lbl) {
@@ -875,7 +910,12 @@
       document.getElementById("pointsTableBodyA").innerHTML = renderGroupRows(ptA);
       document.getElementById("pointsTableBodyB").innerHTML = renderGroupRows(ptB);
 
-      document.getElementById("publicResultsList").innerHTML = state.results.map(r=>`<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA}/${r.oversA})</strong><strong>${r.teamB} (${r.runsB}/${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.runsA>r.runsB?r.teamA+" won":(r.runsB>r.runsA?r.teamB+" won":"Tie")}</div></div>`).join("") || `<p class="muted">No results yet.</p>`;
+      document.getElementById("publicResultsList").innerHTML = state.results.map(r => {
+        if (r.walkover) {
+          return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} vs ${r.teamB}</strong><span class="status-badge" style="background:var(--purple);color:#fff;">WALKOVER</span></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.winner} awarded +2 Points (No NRR impact)</div></div>`;
+        }
+        return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA}/${r.oversA})</strong><strong>${r.teamB} (${r.runsB}/${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.runsA>r.runsB?r.teamA+" won":(r.runsB>r.runsA?r.teamB+" won":"Tie")}</div></div>`;
+      }).join("") || `<p class="muted">No results yet.</p>`;
 
       // Fixtures (Clickable for Admin Live Score & Public Squad Popup)
       const isAdmin = document.getElementById("adminPanel").style.display === "block";
@@ -1180,24 +1220,24 @@
         { name: "CXIA Jr.", group: "A", players: [] },
         { name: "Young Tiger", group: "B", players: [] },
         { name: "Kuppampattu Rockers", group: "B", players: [] },
-        { name: "GRP", group: "B", players: [] },
+        { name: "ABT Brothers", group: "B", players: [] },
         { name: "AK Sports", group: "B", players: [] },
         { name: "Phoenix", group: "B", players: [] }
       ];
       state.fixtures = [
-        { teamA: "GK Stars", teamB: "Blue Stars", group: "A", stage: "League", time: "Fri 25 Dec, 9:00 AM", status: "UPCOMING" },
+        { teamA: "GK Stars", teamB: "Blue Stars", group: "A", stage: "League", time: "Fri 25 Dec, 9:00 AM", status: "COMPLETED" },
         { teamA: "AK Stars", teamB: "ABT Rockers", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
         { teamA: "CXIA Jr.", teamB: "GK Stars", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
         { teamA: "AK Stars", teamB: "Blue Stars", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
         { teamA: "CXIA Jr.", teamB: "ABT Rockers", group: "A", stage: "League", time: "Fri 25 Dec", status: "UPCOMING" },
         { teamA: "Young Tiger", teamB: "Kuppampattu Rockers", group: "B", stage: "League", time: "Sat 26 Dec, 9:00 AM", status: "UPCOMING" },
-        { teamA: "GRP", teamB: "AK Sports", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
-        { teamA: "Phoenix", teamB: "Young Tiger", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
-        { teamA: "Kuppampattu Rockers", teamB: "GRP", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
-        { teamA: "AK Sports", teamB: "Phoenix", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" }
+        { teamA: "ABT Brothers", teamB: "AK Sports", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "Young Tiger", teamB: "Phoenix", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "Kuppampattu Rockers", teamB: "AK Sports", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" },
+        { teamA: "ABT Brothers", teamB: "Phoenix", group: "B", stage: "League", time: "Sat 26 Dec", status: "UPCOMING" }
       ];
       pushData();
-      alert("10 Teams (Group A - 5, Group B - 5) & Fixtures loaded! You can edit anything anytime.");
+      alert("10 Teams (Group A - 5, Group B - 5 with ABT Brothers) & Fixtures loaded!");
     }
 
     function startNewMatch() {
