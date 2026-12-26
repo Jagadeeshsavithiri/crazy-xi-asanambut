@@ -276,7 +276,7 @@
         </table></div>
       </div>
       <div class="card">
-        <h3>📊 Match Results</h3>
+        <h3>📊 Match Results & NRR Calculation</h3>
         <div id="publicResultsList"></div>
       </div>
     </div>
@@ -487,6 +487,16 @@
           <div class="row" style="margin-top:8px;">
             <button class="btn btn-gold" onclick="saveManualPoints()">💾 Save Custom Points</button>
             <button class="btn btn-red" onclick="resetManualPoints()">🔄 Reset to Auto</button>
+          </div>
+        </div>
+
+        <!-- 4D. EDIT / DELETE ALREADY PLAYED MATCH RESULTS -->
+        <div class="card">
+          <h3>📊 4D. Edit Match Results (Already Played)</h3>
+          <p class="muted" style="margin-bottom:8px;">Already mudinja match scores, wickets, overs & winning margin direct-ah edit pannalam.</p>
+          <div id="adminResultsEditor"></div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-gold" onclick="saveAdminResults()">💾 Save All Results</button>
           </div>
         </div>
 
@@ -871,6 +881,51 @@
       pushData();
     }
 
+    function renderAdminResultsEditor() {
+      const box = document.getElementById("adminResultsEditor");
+      if (!box) return;
+      box.innerHTML = state.results.map((r, i) => `
+        <div class="list-item" style="padding:8px;">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <strong style="color:var(--gold);">#${i + 1}: ${r.teamA} vs ${r.teamB}</strong>
+            <button class="btn btn-red btn-sm" onclick="deleteResult(${i})">Delete</button>
+          </div>
+          <div class="row" style="margin-bottom:5px;">
+            <input id="rrA_runs_${i}" type="number" placeholder="A Runs" value="${r.runsA || 0}" />
+            <input id="rrA_wkts_${i}" type="number" placeholder="A Wkts" value="${r.wicketsA !== undefined ? r.wicketsA : 0}" />
+            <input id="rrA_ov_${i}" type="number" step="0.1" placeholder="A Ov" value="${r.oversA || 0}" />
+          </div>
+          <div class="row" style="margin-bottom:5px;">
+            <input id="rrB_runs_${i}" type="number" placeholder="B Runs" value="${r.runsB || 0}" />
+            <input id="rrB_wkts_${i}" type="number" placeholder="B Wkts" value="${r.wicketsB !== undefined ? r.wicketsB : 0}" />
+            <input id="rrB_ov_${i}" type="number" step="0.1" placeholder="B Ov" value="${r.oversB || 0}" />
+          </div>
+          <input id="rr_margin_${i}" type="text" placeholder="Margin (e.g. Ak Sports WON by 12 runs)" value="${r.margin || ''}" />
+        </div>`).join("") || `<p class="muted">No results saved yet.</p>`;
+    }
+
+    function saveAdminResults() {
+      state.results.forEach((r, i) => {
+        const ra = document.getElementById("rrA_runs_" + i);
+        if (!ra) return;
+        r.runsA = parseInt(ra.value, 10) || 0;
+        r.wicketsA = parseInt(document.getElementById("rrA_wkts_" + i).value, 10) || 0;
+        r.oversA = parseFloat(document.getElementById("rrA_ov_" + i).value) || 0;
+        r.runsB = parseInt(document.getElementById("rrB_runs_" + i).value, 10) || 0;
+        r.wicketsB = parseInt(document.getElementById("rrB_wkts_" + i).value, 10) || 0;
+        r.oversB = parseFloat(document.getElementById("rrB_ov_" + i).value) || 0;
+        r.margin = document.getElementById("rr_margin_" + i).value.trim();
+      });
+      pushData();
+      alert("✅ All Match Results Updated & Synced Live!");
+    }
+
+    function deleteResult(i) {
+      if (!confirm("Delete this match result?")) return;
+      state.results.splice(i, 1);
+      pushData();
+    }
+
     function awardWalkover() {
       const winner = document.getElementById("setupTeamA").value;
       const loser = document.getElementById("setupTeamB").value;
@@ -1027,11 +1082,58 @@
       document.getElementById("pointsTableBodyA").innerHTML = renderGroupRows(ptA);
       document.getElementById("pointsTableBodyB").innerHTML = renderGroupRows(ptB);
 
+      // Detailed Match Results with RR & Step-by-Step NRR Calculation
       document.getElementById("publicResultsList").innerHTML = state.results.map(r => {
         if (r.walkover) {
-          return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} vs ${r.teamB}</strong><span class="status-badge" style="background:var(--purple);color:#fff;">WALKOVER</span></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.winner} awarded +2 Points (No NRR impact)</div></div>`;
+          return `<div class="list-item" style="border-left:4px solid var(--purple);">
+            <div class="flex-between">
+              <strong>${r.teamA} vs ${r.teamB}</strong>
+              <span class="status-badge" style="background:var(--purple);color:#fff;">WALKOVER</span>
+            </div>
+            <div class="muted" style="color:#d8b4fe;margin-top:4px;font-weight:700;">
+              🏆 ${r.winner} awarded +2 Points (Walkover — NRR calculate aagadhu)
+            </div>
+          </div>`;
         }
-        return `<div class="list-item"><div class="flex-between"><strong>${r.teamA} (${r.runsA}/${r.oversA})</strong><strong>${r.teamB} (${r.runsB}/${r.oversB})</strong></div><div class="muted" style="color:var(--green);margin-top:3px;">${r.runsA>r.runsB?r.teamA+" won":(r.runsB>r.runsA?r.teamB+" won":"Tie")}</div></div>`;
+
+        const oA = ovDec(r.oversA);
+        const oB = ovDec(r.oversB);
+        const rrA = oA > 0 ? (r.runsA / oA) : 0;
+        const rrB = oB > 0 ? (r.runsB / oB) : 0;
+        const nrrA = rrA - rrB;
+        const nrrB = rrB - rrA;
+
+        const runDiff = Math.abs((r.runsA || 0) - (r.runsB || 0));
+        const wktDiff = Math.max(1, 10 - (r.wicketsB || 0));
+        let marginText = r.margin || "";
+        if (!marginText) {
+          if (r.runsA > r.runsB) marginText = `${r.teamA} WON by ${runDiff} runs`;
+          else if (r.runsB > r.runsA) marginText = `${r.teamB} WON by ${wktDiff} wickets`;
+          else marginText = "MATCH TIED";
+        }
+
+        return `<div class="list-item" style="border-left:4px solid var(--green);">
+          <div class="flex-between" style="margin-bottom:4px;">
+            <span class="muted" style="font-size:10.5px;">${r.stage || "League"} ${r.group ? "• Grp " + r.group : ""}</span>
+            <span class="status-badge status-COMPLETED">RESULT</span>
+          </div>
+          <div class="flex-between">
+            <span><strong>${r.teamA}</strong></span>
+            <strong style="color:var(--gold);">${r.runsA}${r.wicketsA !== undefined ? "/" + r.wicketsA : ""} <span class="muted">(${r.oversA} ov) • RR: ${rrA.toFixed(2)}</span></strong>
+          </div>
+          <div class="flex-between" style="margin-top:2px;">
+            <span><strong>${r.teamB}</strong></span>
+            <strong style="color:var(--gold);">${r.runsB}${r.wicketsB !== undefined ? "/" + r.wicketsB : ""} <span class="muted">(${r.oversB} ov) • RR: ${rrB.toFixed(2)}</span></strong>
+          </div>
+          <div style="color:#86efac;font-size:12px;font-weight:800;margin-top:6px;padding-top:5px;border-top:1px solid #1e293b;">
+            🏆 ${marginText}
+          </div>
+          <div class="muted" style="margin-top:5px;padding:6px 8px;background:#0a1020;border-radius:6px;font-size:11px;line-height:1.5;">
+            📊 <strong>NRR Calculation:</strong><br>
+            ${r.teamA}: ${rrA.toFixed(2)} − ${rrB.toFixed(2)} = <strong class="${nrrA >= 0 ? 'nrr-pos' : 'nrr-neg'}">${(nrrA >= 0 ? '+' : '') + nrrA.toFixed(3)}</strong><br>
+            ${r.teamB}: ${rrB.toFixed(2)} − ${rrA.toFixed(2)} = <strong class="${nrrB >= 0 ? 'nrr-pos' : 'nrr-neg'}">${(nrrB >= 0 ? '+' : '') + nrrB.toFixed(3)}</strong>
+          </div>
+        </div>`;
       }).join("") || `<p class="muted">No results yet.</p>`;
 
       // Fixtures (Clickable for Admin Live Score & Public Squad Popup)
@@ -1109,6 +1211,7 @@
 
       renderCertificateUI();
       renderAdminPointsEditor();
+      renderAdminResultsEditor();
     }
 
     // CERTIFICATE PUBLISH & DOWNLOAD (ADMIN-CONTROLLED)
@@ -1390,9 +1493,17 @@
     function autoSaveMatchResult() {
       if (state.live.resultSaved || !state.live.firstInnings) return;
       const i1 = state.live.firstInnings, i2 = state.live;
+      let margin = "MATCH TIED";
+      if (i2.runs >= i2.target) {
+        const wLeft = Math.max(1, 10 - (i2.wickets || 0));
+        margin = `${i2.battingTeam} WON by ${wLeft} wickets`;
+      } else if (i1.runs > i2.runs) {
+        margin = `${i1.battingTeam} WON by ${i1.runs - i2.runs} runs`;
+      }
       state.results.push({
-        teamA: i1.battingTeam, runsA: i1.runs, oversA: parseFloat(fmtOv(i1.legalBalls)) || i2.totalOvers,
-        teamB: i2.battingTeam, runsB: i2.runs, oversB: parseFloat(fmtOv(i2.legalBalls)) || i2.totalOvers
+        teamA: i1.battingTeam, runsA: i1.runs, wicketsA: i1.wickets || 0, oversA: parseFloat(fmtOv(i1.legalBalls)) || i2.totalOvers,
+        teamB: i2.battingTeam, runsB: i2.runs, wicketsB: i2.wickets || 0, oversB: parseFloat(fmtOv(i2.legalBalls)) || i2.totalOvers,
+        margin: margin
       });
       state.live.resultSaved = true;
     }
