@@ -275,6 +275,20 @@
           <tbody id="pointsTableBodyB"></tbody>
         </table></div>
       </div>
+
+      <!-- NRR RULES & OVERALL TEAM-WISE CALCULATION -->
+      <div class="card" style="border:1px solid var(--cyan);">
+        <h3>📐 NRR Rules & Overall Team-wise Calculation</h3>
+        <div class="muted" style="background:#0a1020; padding:9px; border-radius:8px; margin-bottom:10px; font-size:11.5px; line-height:1.6;">
+          <strong style="color:var(--gold);">📌 Official NRR Rules:</strong><br>
+          1. <strong>Formula:</strong> NRR = (Total Runs Scored ÷ Total Overs Faced) − (Total Runs Conceded ÷ Total Overs Bowled).<br>
+          2. <strong>All Out Rule (10 Wkts):</strong> Oru team 10 wickets All Out aagitta, actual overs-ku badhila <strong>full match overs</strong> (e.g., 8.0 ov) dhaan NRR-ku edukkanum.<br>
+          3. <strong>Multi-Match Rule:</strong> 2+ matches viladina, match NRR average eduka koodadhu — <strong>ella matches-oda total runs & total overs</strong> vachi dhaan calculate pannanum.<br>
+          4. <strong>Walkover Rule:</strong> Walkover-ku <strong>+2 Points</strong> mattum add aagum; NRR calculate aagadhu.
+        </div>
+        <div id="publicNrrBreakdown"></div>
+      </div>
+
       <div class="card">
         <h3>📊 Match Results & NRR Calculation</h3>
         <div id="publicResultsList"></div>
@@ -1081,6 +1095,30 @@
       const ptB = pt.filter(t => (t.group || "A") === "B");
       document.getElementById("pointsTableBodyA").innerHTML = renderGroupRows(ptA);
       document.getElementById("pointsTableBodyB").innerHTML = renderGroupRows(ptB);
+
+      // Overall Team-wise NRR Calculation Breakdown
+      const nrrBox = document.getElementById("publicNrrBreakdown");
+      if (nrrBox) {
+        nrrBox.innerHTML = pt.map(t => {
+          const rf = t.rf || 0, of = t.of || 0;
+          const ra = t.ra || 0, oa = t.oa || 0;
+          const rrF = of > 0 ? (rf / of) : 0;
+          const rrA = oa > 0 ? (ra / oa) : 0;
+          const isOv = state.pointsOverride && state.pointsOverride[t.name] && state.pointsOverride[t.name].customNrr !== undefined && state.pointsOverride[t.name].customNrr !== "";
+
+          return `<div class="list-item" style="padding:9px; border-left:3px solid ${t.nrr >= 0 ? 'var(--green)' : 'var(--red)'};">
+            <div class="flex-between" style="margin-bottom:4px;">
+              <strong style="color:var(--gold);">${t.name} ${gBadge(t.group)}</strong>
+              <span class="muted">${t.m} Match(es) • ${isOv ? "Manual Override" : "Auto"}</span>
+            </div>
+            <div class="muted" style="font-size:11.5px; line-height:1.6;">
+              • <strong>Scoring Rate:</strong> ${rf} runs ÷ ${of.toFixed(2)} ov = <strong>${rrF.toFixed(2)}</strong><br>
+              • <strong>Conceding Rate:</strong> ${ra} runs ÷ ${oa.toFixed(2)} ov = <strong>${rrA.toFixed(2)}</strong><br>
+              • <strong>Final NRR:</strong> ${rrF.toFixed(2)} − ${rrA.toFixed(2)} = <strong class="${t.nrr >= 0 ? 'nrr-pos' : 'nrr-neg'}">${(t.nrr >= 0 ? '+' : '') + t.nrr.toFixed(3)}</strong>
+            </div>
+          </div>`;
+        }).join("") || `<p class="muted">No match data yet.</p>`;
+      }
 
       // Detailed Match Results with RR & Step-by-Step NRR Calculation
       document.getElementById("publicResultsList").innerHTML = state.results.map(r => {
