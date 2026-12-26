@@ -207,8 +207,8 @@
     <div id="tab-live" class="tab-section active">
       <div class="card" id="liveScoreCard"></div>
       <div class="card">
-        <h3>📊 Over-by-Over</h3>
-        <div id="overSummaryList" class="balls-row"><span class="muted">No overs completed yet.</span></div>
+        <h3>📊 Over-by-Over (Ball-by-Ball)</h3>
+        <div id="overSummaryList" style="display:flex; flex-direction:column; gap:6px;"><span class="muted">No overs completed yet.</span></div>
       </div>
     </div>
 
@@ -596,6 +596,7 @@
         runs: 0, wickets: 0, legalBalls: 0, target: 0, isFreeHit: false,
         matchEnded: false, winnerText: "", resultSaved: false,
         partnershipRuns: 0, partnershipBalls: 0, currentOverBowlerRuns: 0,
+        currentOverBalls: [],
         extras: { wd:0, nb:0, b:0, lb:0 },
         batCard: {}, bowlCard: {}, fow: [], oversSummary: [], history: [], firstInnings: null
       };
@@ -619,6 +620,7 @@
         if (!state.live.fow) state.live.fow = [];
         if (!state.live.oversSummary) state.live.oversSummary = [];
         if (!state.live.history) state.live.history = [];
+        if (!state.live.currentOverBalls) state.live.currentOverBalls = [];
       } else {
         state = { teams: [], fixtures: [], results: [], playerStats: {}, certificates: null, pointsOverride: {}, live: emptyLive() };
       }
@@ -913,9 +915,26 @@
         <div class="balls-row"><span class="muted">Recent:</span>${l.history.slice(-10).map(ballBadge).join("")}</div>
       `;
 
-      document.getElementById("overSummaryList").innerHTML = l.oversSummary.length
-        ? l.oversSummary.map(o => `<span class="badge" style="background:#1e293b;color:var(--gold);border:1px solid var(--gold);">${o}</span>`).join("")
-        : `<span class="muted">No overs completed yet.</span>`;
+      // OVER-BY-OVER (BALL-BY-BALL DISPLAY)
+      const curOvNo = Math.floor(l.legalBalls / 6) + 1;
+      const curBallsHTML = (l.currentOverBalls && l.currentOverBalls.length && !l.matchEnded)
+        ? `<div class="list-item" style="width:100%; border-color:var(--gold); margin-bottom:2px;">
+             <div class="flex-between" style="margin-bottom:5px;">
+               <strong style="color:var(--gold);">Ov ${curOvNo} (Running) • ${l.bowler || "-"}</strong>
+               <span class="muted">${l.runs}/${l.wickets}</span>
+             </div>
+             <div class="balls-row" style="margin-top:0;">${l.currentOverBalls.map(ballBadge).join("")}</div>
+           </div>`
+        : "";
+
+      const doneOversHTML = l.oversSummary.map(o =>
+        `<div class="list-item" style="width:100%; padding:7px 10px; margin-bottom:0;">
+           <span style="color:#fde68a; font-size:12px; font-weight:700;">${o}</span>
+         </div>`
+      ).join("");
+
+      document.getElementById("overSummaryList").innerHTML =
+        (curBallsHTML || doneOversHTML) ? (curBallsHTML + doneOversHTML) : `<span class="muted">No overs completed yet.</span>`;
 
       let sc = "";
       if (l.firstInnings) sc += scHTML(l.firstInnings, "1st Innings");
@@ -1411,7 +1430,10 @@
       if (isLegal && currBalls > prevBalls && currBalls % 6 === 0 && currBalls < maxBalls) {
         const isM = (l.currentOverBowlerRuns || 0) === 0;
         if (isM && l.bowler) ensureBowl(l.bowler).maidens++;
-        l.oversSummary.push(`Ov ${currBalls/6}: ${l.runs}/${l.wickets}${isM?" (M)":""}`);
+        const bName = l.bowler || "Bowler";
+        const ballsText = (l.currentOverBalls || []).join(" ");
+        l.oversSummary.push(`Ov ${currBalls/6} (${bName}): ${ballsText} = ${l.runs}/${l.wickets}${isM?" (M)":""}`);
+        l.currentOverBalls = [];
         l.currentOverBowlerRuns = 0;
         l.lastBowler = l.bowler || "";
         const t = l.striker; l.striker = l.nonStriker; l.nonStriker = t;
@@ -1453,6 +1475,7 @@
         const tb = ensureTP(state.live.bowler); tb.runsConceded+=r; tb.ballsBowled++;
       }
       state.live.history.push({ label: String(r), r, legal: 1 });
+      state.live.currentOverBalls.push(String(r));
       if (r % 2 === 1) { const t = state.live.striker; state.live.striker = state.live.nonStriker; state.live.nonStriker = t; }
       checkMatchAndOver(prev, state.live.legalBalls, true);
       pushData();
@@ -1486,6 +1509,7 @@
       if (bwl && wType !== "Run Out") { ensureBowl(bwl).wkts++; ensureBowl(bwl).balls++; ensureTP(bwl).wkts++; ensureTP(bwl).ballsBowled++; }
       state.live.fow.push(`${state.live.wickets}-${state.live.runs} (${outN||"Bat"}, ${fmtOv(state.live.legalBalls)})`);
       state.live.history.push({ label: "W", r: 0, legal: 1, wkt: 1 });
+      state.live.currentOverBalls.push("W");
       if (who === "nonStriker") state.live.nonStriker = nextBat || ""; else state.live.striker = nextBat || "";
       if (nextBat) ensureBat(nextBat);
       closeModals();
@@ -1505,7 +1529,9 @@
       } else if (t==="BYE") state.live.extras.b+=tot; else state.live.extras.lb+=tot;
       if (state.live.bowler && (t==="WD"||t==="NB")) { ensureBowl(state.live.bowler).runs+=tot; ensureTP(state.live.bowler).runsConceded+=tot; }
       if (state.live.bowler && isL) { ensureBowl(state.live.bowler).balls++; ensureTP(state.live.bowler).ballsBowled++; }
-      state.live.history.push({ label: addRuns>0?`${t}+${addRuns}`:t, r: tot, legal: isL });
+      const exLabel = addRuns>0?`${t}+${addRuns}`:t;
+      state.live.history.push({ label: exLabel, r: tot, legal: isL });
+      state.live.currentOverBalls.push(exLabel);
       if (addRuns % 2 === 1) { const x = state.live.striker; state.live.striker = state.live.nonStriker; state.live.nonStriker = x; }
       closeModals();
       checkMatchAndOver(prev, state.live.legalBalls, isL === 1);
@@ -1515,6 +1541,7 @@
     function undoBall() {
       if (!state.live.history.length) return;
       const last = state.live.history.pop();
+      if (state.live.currentOverBalls && state.live.currentOverBalls.length) state.live.currentOverBalls.pop();
       state.live.runs = Math.max(0, state.live.runs - (last.r||0));
       state.live.legalBalls = Math.max(0, state.live.legalBalls - (last.legal||0));
       if (last.wkt) { state.live.wickets = Math.max(0, state.live.wickets - 1); state.live.fow.pop(); }
