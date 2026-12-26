@@ -361,6 +361,9 @@
           <div class="row" style="margin-top:4px;">
             <button class="btn btn-purple" onclick="awardWalkover()">🚶 Award Walkover (Team A +2 Pts, No NRR)</button>
           </div>
+          <div class="row" style="margin-top:4px;">
+            <button class="btn btn-green" onclick="quickSetAbtChase()">⚡ Quick Set: Ak Sports 81/10 (7.4) → Abt Brothers Batting</button>
+          </div>
         </div>
 
         <!-- 2. LIVE SCORER -->
@@ -668,6 +671,32 @@
       const grp = g || "A";
       const lbl = grp === "KO" ? "KO" : "Grp " + grp;
       return `<span class="grp-tag grp-${grp}">${lbl}</span>`;
+    }
+
+    function quickSetAbtChase() {
+      if (!confirm("1st Innings: Ak Sports Club 81/10 (7.4 ov) nu set panni, Abt Brothers batting (Target 82) start pannalama? (Fixtures/Groups/Points safe-ah irukkum)")) return;
+      const firstCopy = {
+        battingTeam: "Ak Sports Club",
+        runs: 81,
+        wickets: 10,
+        legalBalls: 46, // 7.4 overs = (7 * 6) + 4 = 46 balls
+        extras: { wd: 0, nb: 0, b: 0, lb: 0 },
+        batCard: {},
+        bowlCard: {},
+        fow: []
+      };
+      state.live = emptyLive();
+      state.live.teamA = "Ak Sports Club";
+      state.live.teamB = "Abt Brothers";
+      state.live.totalOvers = 8;
+      state.live.tossText = "Ak Sports Club won toss & elected to Bat";
+      state.live.innings = 2;
+      state.live.target = 82;
+      state.live.battingTeam = "Abt Brothers";
+      state.live.bowlingTeam = "Ak Sports Club";
+      state.live.firstInnings = firstCopy;
+      pushData();
+      alert("✅ Ready! Ak Sports Club: 81/10 (7.4 ov). Ippo Abt Brothers Batting (Target: 82 in 8 ov) live score podalam!");
     }
 
     function loadFixTeamsByGroup(keepA = "", keepB = "") {
