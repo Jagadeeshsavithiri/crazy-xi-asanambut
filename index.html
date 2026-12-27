@@ -145,6 +145,7 @@
       border: 1px solid #475569; background: var(--navy);
       color: var(--text); font-size: 13px;
     }
+    select option:disabled { color: #64748b; background: #0f172a; }
     .row { display: flex; gap: 7px; margin-bottom: 8px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 95px; }
 
@@ -877,7 +878,6 @@
         `;
       }
 
-      // Sync Admin inputs if visible
       const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
       setVal("po_q1a", po.q1a);
       setVal("po_q1b", po.q1b);
@@ -1301,18 +1301,63 @@
 
       loadFixTeamsByGroup();
 
+      // PROFESSIONAL BATTING & BOWLING DROPDOWN FILTERING
       const bp = teamPlayers(l.battingTeam), bwp = teamPlayers(l.bowlingTeam);
-      const bOpts = bp.map(p => `<option value="${pName(p)}">${pName(p)}${pRole(p)?" ("+pRole(p)+")":""}</option>`).join("");
-      const bwOpts = bwp.map(p => `<option value="${pName(p)}">${pName(p)}${pRole(p)?" ("+pRole(p)+")":""}</option>`).join("");
-      document.getElementById("strikerSelect").innerHTML = `<option value="">-- Striker* --</option>` + bOpts;
-      document.getElementById("nonStrikerSelect").innerHTML = `<option value="">-- Non-Striker --</option>` + bOpts;
-      document.getElementById("bowlerSelect").innerHTML = `<option value="">-- Bowler --</option>` + bwOpts;
-      document.getElementById("nextBowlerSelect").innerHTML = `<option value="">-- Select Next Bowler --</option>` + bwOpts;
+
+      const isBatOut = (name) => {
+        const rec = l.batCard && l.batCard[name];
+        return rec && rec.out && rec.out !== "not out";
+      };
+
+      const strikerOpts = bp.map(p => {
+        const n = pName(p);
+        const out = isBatOut(n);
+        const isNS = (n === l.nonStriker && n !== "");
+        const dis = (out || isNS) ? "disabled" : "";
+        const tag = out ? " (OUT)" : (isNS ? " (Non-Striker)" : (pRole(p) ? ` (${pRole(p)})` : ""));
+        return `<option value="${n}" ${dis}>${n}${tag}</option>`;
+      }).join("");
+
+      const nonStrikerOpts = bp.map(p => {
+        const n = pName(p);
+        const out = isBatOut(n);
+        const isST = (n === l.striker && n !== "");
+        const dis = (out || isST) ? "disabled" : "";
+        const tag = out ? " (OUT)" : (isST ? " (Striker)" : (pRole(p) ? ` (${pRole(p)})` : ""));
+        return `<option value="${n}" ${dis}>${n}${tag}</option>`;
+      }).join("");
+
+      const nextBatOpts = bp.map(p => {
+        const n = pName(p);
+        const out = isBatOut(n);
+        const batting = (n === l.striker || n === l.nonStriker) && n !== "";
+        const dis = (out || batting) ? "disabled" : "";
+        const tag = out ? " (OUT)" : (batting ? " (Batting)" : (pRole(p) ? ` (${pRole(p)})` : ""));
+        return `<option value="${n}" ${dis}>${n}${tag}</option>`;
+      }).join("");
+
+      const makeBowlerOpts = (disableLast) => bwp.map(p => {
+        const n = pName(p);
+        const bwRec = l.bowlCard && l.bowlCard[n];
+        const ovTxt = bwRec && bwRec.balls > 0 ? ` • ${fmtOv(bwRec.balls)} ov, ${bwRec.wkts}-${bwRec.runs}` : "";
+        const isLast = disableLast && l.lastBowler && n === l.lastBowler;
+        const dis = isLast ? "disabled" : "";
+        const tag = isLast ? " (Last Over)" : ovTxt;
+        return `<option value="${n}" ${dis}>${n}${tag}</option>`;
+      }).join("");
+
+      document.getElementById("strikerSelect").innerHTML = `<option value="">-- Striker* --</option>` + strikerOpts;
+      document.getElementById("nonStrikerSelect").innerHTML = `<option value="">-- Non-Striker --</option>` + nonStrikerOpts;
+      document.getElementById("bowlerSelect").innerHTML = `<option value="">-- Bowler --</option>` + makeBowlerOpts(false);
+      document.getElementById("nextBowlerSelect").innerHTML = `<option value="">-- Select Next Bowler --</option>` + makeBowlerOpts(true);
+
       document.getElementById("strikerSelect").value = l.striker || "";
       document.getElementById("nonStrikerSelect").value = l.nonStriker || "";
       document.getElementById("bowlerSelect").value = l.bowler || "";
-      document.getElementById("wktFielder").innerHTML = `<option value="">-- Fielder / WK --</option>` + bwOpts;
-      document.getElementById("wktNextBat").innerHTML = `<option value="">-- Next Batsman --</option>` + bOpts;
+
+      const fielderOpts = bwp.map(p => `<option value="${pName(p)}">${pName(p)}${pRole(p)?" ("+pRole(p)+")":""}</option>`).join("");
+      document.getElementById("wktFielder").innerHTML = `<option value="">-- Fielder / WK --</option>` + fielderOpts;
+      document.getElementById("wktNextBat").innerHTML = `<option value="">-- Next Batsman --</option>` + nextBatOpts;
 
       const pl = Object.entries(state.playerStats).map(([n,s]) => ({ name:n, ...s }));
       const bats = pl.filter(p => p.balls>0||p.runs>0).sort((a,b) => b.runs-a.runs);
